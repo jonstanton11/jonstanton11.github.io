@@ -1,5 +1,5 @@
 /* Hallmark · shape: Profile Rail (a sticky profile column beside a gallery of work) · genre: editorial · theme: custom · job: hire · idea: "each project tile shows, in miniature, the thing that pipeline produces" · vibe: "calm grey sheet, work shown not described"
- * paper: oklch(97.4% 0.003 95) · accent: oklch(56% 0.19 36) · display: Rethink Sans · body: Rethink Sans · hero: the profile column beside the project grid, the grid is the first screen · nav: in the profile column, sticky · footer: one line under the content · imagery: the product, built (four miniatures and one diagram, in slots); project pages add the real race video and charts drawn from the project's own data · signature: grey tiles each holding a working miniature of its output, the hot path in vermilion
+ * paper: oklch(97.4% 0.003 95) · accent: oklch(56% 0.19 36) · display: Rethink Sans · body: Rethink Sans · hero: the profile column beside the project grid, the grid is the first screen · nav: in the profile column, sticky · footer: one line under the content · imagery: the product, built (one miniature per real project, in slots, and a tool map of those projects); project pages add the real race video, architecture diagrams and charts drawn from each project's own data · signature: grey tiles each holding a working miniature of its output, the hot path in vermilion
  * axes: light/grotesk-sans/chromatic-orange · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 · weakest: P, the calm sheet borrows from the user's references; the vermilion marks the one hot path in every miniature, so the accent carries meaning */
 /* Hallmark · waive 59 · the 40px gap sits between the intro headline and the project grid it heads · the headline and the tiles are one composition, split only so the first screen ends at the grid */
@@ -151,6 +151,9 @@ html:not(.js) .filter { display: none; }
 .chart__phase { stroke: var(--color-rule-2); stroke-width: 1; stroke-dasharray: 3 4; }
 .chart__line { fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart__line.is-hot { stroke: var(--color-accent); }
+.chart__pt { fill: var(--color-ink); stroke: var(--color-paper-2); stroke-width: 2; }
+.chart__pt.is-hot { fill: var(--color-accent); }
+.chart__note.is-hot { fill: var(--color-accent); }
 .chart__cross { stroke: var(--color-ink-2); stroke-width: 1; opacity: 0; }
 .chart__dot { fill: var(--color-ink); stroke: var(--color-paper-2); stroke-width: 2; opacity: 0; }
 .chart__svg.is-hover .chart__cross, .chart__svg.is-hover .chart__dot { opacity: 1; }
@@ -185,6 +188,7 @@ html:not(.js) .chart__readout { display: none; }
 
 .rules { margin-top: var(--space-lg); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
 .rules .plate { width: 100%; }
+.rules--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mini-table--2 [role="row"] { grid-template-columns: 1fr auto; }
 code { font-family: var(--font-outlier); font-size: 0.92em; }
 
@@ -197,7 +201,7 @@ code { font-family: var(--font-outlier); font-size: 0.92em; }
   .main { padding-top: var(--space-2xl); }
 }
 @media (max-width: 40rem) {
-  .tiles, .how__list, .case__facts, .stats, .rules { grid-template-columns: minmax(0, 1fr); }
+  .tiles, .how__list, .case__facts, .stats, .rules, .rules--3 { grid-template-columns: minmax(0, 1fr); }
   .bars { padding: var(--space-md); }
   .bars li { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: var(--space-2xs); }
   .bars__track { grid-column: 1 / -1; grid-row: 2; }
@@ -207,3 +211,15 @@ code { font-family: var(--font-outlier); font-size: 0.92em; }
   .contact__mail { font-size: var(--text-lg); letter-spacing: 0; }
   .contact__well { padding-inline: var(--space-md); }
 }
+
+/* tool map: which real project uses which tool */
+.stack { padding-top: var(--section-gap); }
+.toolmap table { width: min(100%, 36rem); border-collapse: collapse; font: 400 var(--text-sm)/1.4 var(--font-outlier); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.toolmap th, .toolmap td { padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); text-align: left; font-weight: 400; }
+.toolmap thead th { border-top: 0; color: var(--color-muted); }
+.toolmap tbody th { color: var(--color-ink); }
+.toolmap .c { width: 6rem; text-align: center; white-space: nowrap; }
+.toolmap__dot { display: inline-block; width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--color-ink-2); }
+.toolmap .is-hot th { font-weight: 500; }
+.toolmap .is-hot .toolmap__dot { background: var(--color-accent); }
+.toolmap figcaption { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }

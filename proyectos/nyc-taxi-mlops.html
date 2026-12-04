@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nyc-taxi-mlops: entrenar, elegir y servir un modelo</title>
+<meta name="description" content="Stack MLOps que predice la duración de un taxi en Nueva York: Airflow, MLflow, FastAPI, Evidently y Grafana en Docker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<!-- Fuentes: repo jonstanton11/nyc-taxi-mlops (docker-compose.yml, dags/*.py, scripts/pipeline/*.py, api/main.py);
+     cifras mensuales reproducidas con scripts/pipeline/clean.py y train.py sobre green_tripdata_2021-01..12 de la NYC TLC;
+     el RMSE de febrero (6,5865) coincide con el run guardado en 05_XAI/mlflow.db; el ejemplo de 5,32 min sale del PDF
+     "Stack MLOps de predicción de duración de taxis NYC: cómo funciona". -->
+
+<div class="container layout">
+  <aside class="ficha" aria-label="Perfil">
+    <div class="ficha__id">
+      <p class="ficha__name">Jon Stanton Isasi</p>
+      <p class="ficha__role">Ingeniería de datos</p>
+    </div>
+    <p class="ficha__bio">Construyo pipelines que entrenan, miden y sirven modelos.</p>
+    <div class="ficha__tools">
+      <p class="ficha__label">En este proyecto</p>
+      <ul class="tags">
+        <li>airflow</li><li>mlflow</li><li>fastapi</li><li>docker</li><li>evidently</li>
+      </ul>
+    </div>
+    <div class="ficha__actions">
+      <a class="btn btn--primary" href="https://github.com/jonstanton11/nyc-taxi-mlops">Ver en GitHub</a>
+    </div>
+    <nav class="ficha__nav" aria-label="Secciones">
+      <a href="../index.html#proyectos">Todos los proyectos</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#dags">DAG</a>
+      <a href="#deriva">Deriva</a>
+      <a href="#api">API</a>
+    </nav>
+  </aside>
+
+  <main id="main" class="main">
+    <header class="project-head">
+      <h1>Del parquet a la predicción, en contenedores</h1>
+      <p class="lead">Airflow entrena, MLflow elige el mejor y FastAPI lo sirve.</p>
+      <div class="project-head__actions">
+        <a class="btn btn--primary" href="https://github.com/jonstanton11/nyc-taxi-mlops">Ver el código</a>
+        <a class="btn btn--quiet" href="#arquitectura">Ver la arquitectura</a>
+      </div>
+    </header>
+
+    <section class="summary" aria-labelledby="sum-h">
+      <h2 id="sum-h" class="visually-hidden">Resumen</h2>
+      <dl class="stats stats--text">
+        <div><dt>Reto</dt><dd>Reentrenar sin parar la API.</dd></div>
+        <div><dt>Solución</dt><dd>Seis contenedores en un compose.</dd></div>
+        <div><dt>Resultado</dt><dd>RMSE de 6,59 min en validación.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="arquitectura" aria-labelledby="arch-h">
+      <h2 id="arch-h">Seis contenedores, un solo compose</h2>
+      <p class="lead">Todo corre en una VM. Los puertos solo se abren por túnel SSH.</p>
+      <figure class="case__well">
+        <svg class="dag" viewBox="0 -12 860 304" role="img" aria-labelledby="arch-t">
+          <title id="arch-t">Arquitectura: Airflow descarga los parquet mensuales de la NYC TLC, entrena y registra cada modelo en MLflow, que guarda runs y métricas en PostgreSQL y los modelos en MinIO. La API de FastAPI pide a MLflow el modelo con alias @best, y Airflow le avisa con POST /reload cuando cambia. Las métricas de monitorización van a PostgreSQL y Grafana las lee.</title>
+          <g class="dag__edges">
+            <path d="M200 80H250"/><path d="M420 80H490"/><path d="M700 80H660"/>
+            <path d="M335 40V18H770V40"/>
+            <path d="M335 120V200"/><path d="M580 120V200"/><path d="M530 120V160H390V200"/>
+            <path d="M200 240H250"/>
+          </g>
+          <text class="sub" x="552" y="8">POST /reload</text>
+          <g class="dag__nodes">
+            <rect x="20" y="40" width="180" height="80" rx="10"/><text x="40" y="75">NYC TLC</text><text class="sub" x="40" y="100">parquet mensual</text>
+            <rect x="250" y="40" width="170" height="80" rx="10"/><text x="270" y="75">Airflow</text><text class="sub" x="270" y="100">2 DAG, :8080</text>
+            <rect x="490" y="40" width="170" height="80" rx="10" class="is-hot"/><text x="510" y="75" class="is-hot">MLflow</text><text class="sub is-hot" x="510" y="100">registro, @best</text>
+            <rect x="700" y="40" width="140" height="80" rx="10"/><text x="720" y="75">API</text><text class="sub" x="720" y="100">FastAPI, :8000</text>
+            <rect x="20" y="200" width="180" height="80" rx="10"/><text x="40" y="235">Grafana</text><text class="sub" x="40" y="260">drift y RMSE</text>
+            <rect x="250" y="200" width="170" height="80" rx="10"/><text x="270" y="235">PostgreSQL</text><text class="sub" x="270" y="260">runs y métricas</text>
+            <rect x="490" y="200" width="170" height="80" rx="10"/><text x="510" y="235">MinIO</text><text class="sub" x="510" y="260">modelos</text>
+          </g>
+        </svg>
+      </figure>
+      <dl class="case__facts">
+        <div><dt>Estado</dt><dd>PostgreSQL, para MLflow, Airflow y métricas.</dd></div>
+        <div><dt>Modelos</dt><dd>En MinIO, servidos a través de MLflow.</dd></div>
+        <div><dt>CI</dt><dd>GitHub Actions: tests y tres imágenes.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="dags" aria-labelledby="dags-h">
+      <h2 id="dags-h">Dos DAG de Airflow</h2>
+      <p class="lead">Uno entrena y despliega. El otro vigila un mes nuevo.</p>
+      <figure class="case__well">
+        <svg class="dag" viewBox="0 20 860 250" role="img" aria-labelledby="dags-t">
+          <title id="dags-t">DAG nyc_taxi_training: ingesta de dos meses, limpieza, entrenamiento con XGBoost y deploy, que mueve el alias @best solo si el RMSE mejora. DAG nyc_taxi_monitoring: ingesta y limpieza de un mes, y monitorización con Evidently, que guarda drift y RMSE en PostgreSQL.</title>
+          <text class="sub" x="20" y="45">nyc_taxi_training</text>
+          <text class="sub" x="20" y="175">nyc_taxi_monitoring</text>
+          <g class="dag__edges">
+            <path d="M170 95H220"/><path d="M370 95H420"/><path d="M570 95H620"/>
+            <path d="M170 225H220"/><path d="M370 225H420"/>
+          </g>
+          <g class="dag__nodes">
+            <rect x="20" y="60" width="150" height="70" rx="10"/><text x="38" y="90">Ingesta</text><text class="sub" x="38" y="113">mes y siguiente</text>
+            <rect x="220" y="60" width="150" height="70" rx="10"/><text x="238" y="90">Limpieza</text><text class="sub" x="238" y="113">de 1 a 60 min</text>
+            <rect x="420" y="60" width="150" height="70" rx="10"/><text x="438" y="90">Train</text><text class="sub" x="438" y="113">XGBoost, RMSE</text>
+            <rect x="620" y="60" width="170" height="70" rx="10" class="is-hot"/><text x="638" y="90" class="is-hot">Deploy</text><text class="sub is-hot" x="638" y="113">@best si mejora</text>
+            <rect x="20" y="190" width="150" height="70" rx="10"/><text x="38" y="220">Ingesta</text><text class="sub" x="38" y="243">un mes</text>
+            <rect x="220" y="190" width="150" height="70" rx="10"/><text x="238" y="220">Limpieza</text><text class="sub" x="238" y="243">calidad del dato</text>
+            <rect x="420" y="190" width="150" height="70" rx="10"/><text x="438" y="220">Monitoring</text><text class="sub" x="438" y="243">Evidently</text>
+          </g>
+        </svg>
+      </figure>
+      <h3 class="rules__h">Qué se entrena y cómo se elige</h3>
+      <div class="rules">
+        <div class="plate">
+          <span class="plate__name">La pipeline del modelo</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Pasos de la pipeline de scikit-learn">
+            <span role="row"><span role="cell">prepare_features</span><span role="cell" class="r">PU_DO + distancia</span></span>
+            <span role="row"><span role="cell">DictVectorizer</span><span role="cell" class="r">13221 columnas</span></span>
+            <span role="row"><span role="cell">XGBRegressor</span><span role="cell" class="r">30 árboles</span></span>
+            <span role="row"><span role="cell">guardado</span><span role="cell" class="r">cloudpickle</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">Lo que hace deploy.py</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Regla de promoción del alias @best">
+            <span role="row"><span role="cell">compara</span><span role="cell" class="r">RMSE nuevo y de @best</span></span>
+            <span role="row"><span role="cell">sin @best</span><span role="cell" class="r">cuenta como infinito</span></span>
+            <span role="row"><span role="cell">si no mejora</span><span role="cell" class="r">se mantiene</span></span>
+            <span role="row" class="is-hot"><span role="cell">si mejora</span><span role="cell" class="r">@best y POST /reload</span></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-block" id="deriva" aria-labelledby="drift-h">
+      <h2 id="drift-h">El error crece mes a mes</h2>
+      <p class="lead">RMSE en minutos del modelo de enero, mes a mes, en 2021.</p>
+      <figure class="chart">
+        <div class="chart__well">
+          <p class="chart__readout" aria-hidden="true" data-readout></p>
+          <svg class="chart__svg" viewBox="0 0 860 296" role="img" aria-labelledby="drift-t" data-months data-pts='[[1,5.23],[2,6.59],[3,6.53],[4,7.14],[5,7.26],[6,7.62],[7,7.20],[8,7.05],[9,7.93],[10,8.00],[11,7.67],[12,7.15]]'>
+            <title id="drift-t">RMSE mensual del modelo entrenado con enero de 2021: 5,23 en enero, 6,59 en febrero, que es el mes de validación, y sube hasta 8,00 en octubre antes de bajar a 7,15 en diciembre.</title>
+            <line class="chart__grid" x1="56" x2="808" y1="264" y2="264"/><text class="chart__tick" x="48" y="268" text-anchor="end">4</text>
+            <line class="chart__grid" x1="56" x2="808" y1="216" y2="216"/><text class="chart__tick" x="48" y="220" text-anchor="end">5</text>
+            <line class="chart__grid" x1="56" x2="808" y1="168" y2="168"/><text class="chart__tick" x="48" y="172" text-anchor="end">6</text>
+            <line class="chart__grid" x1="56" x2="808" y1="120" y2="120"/><text class="chart__tick" x="48" y="124" text-anchor="end">7</text>
+            <line class="chart__grid" x1="56" x2="808" y1="72" y2="72"/><text class="chart__tick" x="48" y="76" text-anchor="end">8</text>
+            <line class="chart__grid" x1="56" x2="808" y1="24" y2="24"/><text class="chart__tick" x="48" y="28" text-anchor="end">9</text>
+            <text class="chart__tick" x="80" y="284" text-anchor="middle">ene</text><text class="chart__tick" x="144" y="284" text-anchor="middle">feb</text>
+            <text class="chart__tick" x="208" y="284" text-anchor="middle">mar</text><text class="chart__tick" x="272" y="284" text-anchor="middle">abr</text>
+            <text class="chart__tick" x="336" y="284" text-anchor="middle">may</text><text class="chart__tick" x="400" y="284" text-anchor="middle">jun</text>
+            <text class="chart__tick" x="464" y="284" text-anchor="middle">jul</text><text class="chart__tick" x="528" y="284" text-anchor="middle">ago</text>
+            <text class="chart__tick" x="592" y="284" text-anchor="middle">sep</text><text class="chart__tick" x="656" y="284" text-anchor="middle">oct</text>
+            <text class="chart__tick" x="720" y="284" text-anchor="middle">nov</text><text class="chart__tick" x="784" y="284" text-anchor="middle">dic</text>
+            <path class="chart__line" d="M80 205.0 L144 139.8 L208 142.4 L272 113.4 L336 107.6 L400 90.4 L464 110.5 L528 117.8 L592 75.4 L656 72.2 L720 87.7 L784 112.7"/>
+            <circle class="chart__pt" cx="80" cy="205.0" r="4"/><circle class="chart__pt" cx="144" cy="139.8" r="4"/>
+            <circle class="chart__pt" cx="208" cy="142.4" r="4"/><circle class="chart__pt" cx="272" cy="113.4" r="4"/>
+            <circle class="chart__pt" cx="336" cy="107.6" r="4"/><circle class="chart__pt" cx="400" cy="90.4" r="4"/>
+            <circle class="chart__pt" cx="464" cy="110.5" r="4"/><circle class="chart__pt" cx="528" cy="117.8" r="4"/>
+            <circle class="chart__pt" cx="592" cy="75.4" r="4"/><circle class="chart__pt is-hot" cx="656" cy="72.2" r="5"/>
+            <circle class="chart__pt" cx="720" cy="87.7" r="4"/><circle class="chart__pt" cx="784" cy="112.7" r="4"/>
+            <text class="chart__note" x="88" y="230" text-anchor="start">entrenamiento</text>
+            <text class="chart__note" x="152" y="164" text-anchor="start">validación, 6,59</text>
+            <text class="chart__note is-hot" x="656" y="56" text-anchor="middle">8,00</text>
+            <line class="chart__cross" x1="0" x2="0" y1="24" y2="264" data-cross/>
+            <circle class="chart__dot" r="5" cx="0" cy="0" data-dot/>
+            <rect class="chart__hit" x="56" y="24" width="752" height="240" data-hit/>
+          </svg>
+        </div>
+        <figcaption>Calculado con el código del repo. En bermellón, el peor mes: un 21 % más de error.</figcaption>
+      </figure>
+      <details class="data">
+        <summary>Ver los datos por mes</summary>
+        <table>
+          <caption>Viajes de taxi verde por mes de 2021 y error del modelo de enero, en minutos</caption>
+          <thead><tr><th scope="col">Mes</th><th scope="col" class="r">Viajes</th><th scope="col" class="r">Descartados</th><th scope="col" class="r">RMSE</th><th scope="col" class="r">MAE</th></tr></thead>
+          <tbody>
+            <tr><td>Enero</td><td class="r">76&#8239;518</td><td class="r">3,4 %</td><td class="r">5,23</td><td class="r">3,58</td></tr>
+            <tr><td>Febrero</td><td class="r">64&#8239;572</td><td class="r">4,1 %</td><td class="r">6,59</td><td class="r">4,37</td></tr>
+            <tr><td>Marzo</td><td class="r">83&#8239;827</td><td class="r">4,1 %</td><td class="r">6,53</td><td class="r">4,29</td></tr>
+            <tr><td>Abril</td><td class="r">86&#8239;941</td><td class="r">4,8 %</td><td class="r">7,14</td><td class="r">4,68</td></tr>
+            <tr><td>Mayo</td><td class="r">88&#8239;180</td><td class="r">5,2 %</td><td class="r">7,26</td><td class="r">4,72</td></tr>
+            <tr><td>Junio</td><td class="r">86&#8239;737</td><td class="r">5,9 %</td><td class="r">7,62</td><td class="r">4,91</td></tr>
+            <tr><td>Julio</td><td class="r">83&#8239;691</td><td class="r">5,5 %</td><td class="r">7,20</td><td class="r">4,64</td></tr>
+            <tr><td>Agosto</td><td class="r">83&#8239;499</td><td class="r">5,4 %</td><td class="r">7,05</td><td class="r">4,58</td></tr>
+            <tr><td>Septiembre</td><td class="r">95&#8239;709</td><td class="r">7,0 %</td><td class="r">7,93</td><td class="r">5,20</td></tr>
+            <tr><td>Octubre</td><td class="r">110&#8239;891</td><td class="r">6,6 %</td><td class="r">8,00</td><td class="r">5,18</td></tr>
+            <tr><td>Noviembre</td><td class="r">108&#8239;229</td><td class="r">6,6 %</td><td class="r">7,67</td><td class="r">4,96</td></tr>
+            <tr><td>Diciembre</td><td class="r">99&#8239;961</td><td class="r">6,5 %</td><td class="r">7,15</td><td class="r">4,60</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="project-block" id="api" aria-labelledby="api-h">
+      <h2 id="api-h">De la zona 43 a la 151</h2>
+      <div class="rules rules--3">
+        <div class="plate">
+          <span class="plate__name">POST /predict</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Cuerpo de la petición">
+            <span role="row"><span role="cell">PULocationID</span><span role="cell" class="r">43</span></span>
+            <span role="row"><span role="cell">DOLocationID</span><span role="cell" class="r">151</span></span>
+            <span role="row"><span role="cell">trip_distance</span><span role="cell" class="r">1.01</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">Respuesta</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Respuesta de la API">
+            <span role="row" class="is-hot"><span role="cell">duration</span><span role="cell" class="r">5.32</span></span>
+            <span role="row"><span role="cell">model_uri</span><span role="cell" class="r">@best</span></span>
+            <span role="row"><span role="cell">model_version</span><span role="cell" class="r">"1"</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">Endpoints</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Endpoints de la API en el puerto 8000">
+            <span role="row"><span role="cell">POST /predict</span><span role="cell" class="r">minutos</span></span>
+            <span role="row"><span role="cell">POST /reload</span><span role="cell" class="r">relee @best</span></span>
+            <span role="row"><span role="cell">GET /health</span><span role="cell" class="r">estado</span></span>
+            <span role="row"><span role="cell">GET /docs</span><span role="cell" class="r">probar</span></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <a class="link" href="https://github.com/jonstanton11/nyc-taxi-mlops">Código en GitHub</a>
+      <a class="link" href="../index.html#proyectos">Volver a proyectos</a>
+      <a class="link" href="#main">Volver arriba</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('[data-months]').forEach((svg) => {
+  const well = svg.closest('.chart__well'); well.scrollLeft = well.scrollWidth;
+  const pts = JSON.parse(svg.dataset.pts), names = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const cross = svg.querySelector('[data-cross]'), dot = svg.querySelector('[data-dot]'), out = svg.parentNode.querySelector('[data-readout]');
+  const fmt = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const hit = svg.querySelector('[data-hit]');
+  hit.addEventListener('pointermove', (ev) => {
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const m = Math.min(12, Math.max(1, Math.round((p.x - 80) / 64) + 1)), v = pts[m - 1][1];
+    const x = 80 + (m - 1) * 64, y = 264 - 48 * (v - 4);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+    svg.classList.add('is-hover'); out.textContent = `${names[m - 1]}: RMSE ${fmt.format(v)} min`;
+  });
+  hit.addEventListener('pointerleave', () => { svg.classList.remove('is-hover'); out.textContent = ''; });
+});
+</script>
+</body>
+</html>
