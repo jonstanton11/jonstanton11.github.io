@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pokemon-champions-ml: quién gana, antes de empezar</title>
+<meta name="description" content="Clasificación del ganador de un combate de Pokémon Champions a partir de los dos equipos, con corte temporal por torneo, regresión logística simétrica y LightGBM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<!-- Fuentes: repo jonstanton11/pokemon-champions-ml, notebook PokemonChampion.ipynb (resultados guardados):
+     auditoría en las celdas 5, 7 y 11; matriz por equipo en la 39; cortes en la 51; comparación de modelos en la 67;
+     confianza de LightGBM en la 71; bootstrap por torneo en la 74. Datos de play.limitlesstcg.com, no publicados. -->
+
+<div class="container layout">
+  <aside class="ficha" aria-label="Perfil">
+    <div class="ficha__id">
+      <p class="ficha__name">Jon Stanton Isasi</p>
+      <p class="ficha__role">Ingeniería de datos</p>
+    </div>
+    <p class="ficha__bio">Construyo pipelines que entrenan, miden y sirven modelos.</p>
+    <div class="ficha__tools">
+      <p class="ficha__label">En este proyecto</p>
+      <ul class="tags">
+        <li>pandas</li><li>scikit-learn</li><li>lightgbm</li><li>scipy</li><li>seaborn</li>
+      </ul>
+    </div>
+    <div class="ficha__actions">
+      <a class="btn btn--primary" href="https://github.com/jonstanton11/pokemon-champions-ml">Ver en GitHub</a>
+    </div>
+    <nav class="ficha__nav" aria-label="Secciones">
+      <a href="../index.html#proyectos">Todos los proyectos</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#modelos">Modelos</a>
+      <a href="#confianza">Confianza</a>
+      <a href="#torneos">Torneos</a>
+    </nav>
+  </aside>
+
+  <main id="main" class="main">
+    <header class="project-head">
+      <h1>Quién gana, antes de empezar</h1>
+      <p class="lead">Predice el ganador de un combate a partir de los dos equipos.</p>
+      <div class="project-head__actions">
+        <a class="btn btn--primary" href="https://github.com/jonstanton11/pokemon-champions-ml">Ver el código</a>
+        <a class="btn btn--quiet" href="#modelos">Ver los resultados</a>
+      </div>
+    </header>
+
+    <section class="summary" aria-labelledby="sum-h">
+      <h2 id="sum-h" class="visually-hidden">Resumen</h2>
+      <dl class="stats stats--text">
+        <div><dt>Reto</dt><dd>Predecir sin saber quién juega.</dd></div>
+        <div><dt>Solución</dt><dd>Equipos completos y corte temporal por torneo.</dd></div>
+        <div><dt>Resultado</dt><dd>57,85&nbsp;% de acierto, frente al 54,83&nbsp;%.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="pipeline" aria-labelledby="pipe-h">
+      <h2 id="pipe-h">Ningún torneo futuro en el entrenamiento</h2>
+      <p class="lead">Cada regulación se corta por fecha y por torneo completo.</p>
+      <figure class="case__well">
+        <svg class="dag" viewBox="0 20 860 250" role="img" aria-labelledby="pipe-t">
+          <title id="pipe-t">Pipeline: 1617 torneos y 210 338 combates de Limitless pasan una auditoría de duplicados y etiquetas. Se construye una matriz dispersa de 85 567 equipos con 51 779 columnas. Cada regulación se corta por fecha: torneos antiguos para entrenar, los más recientes del entrenamiento para validar y los últimos para el test. Con esa validación se elige el modelo, que se evalúa una vez en el test y después con bootstrap por torneo.</title>
+          <g class="dag__edges">
+            <path d="M170 95H210"/><path d="M360 95H400"/><path d="M550 95H590"/>
+            <path d="M690 130V160H95V190"/>
+            <path d="M170 225H210"/><path d="M360 225H400"/>
+          </g>
+          <g class="dag__nodes">
+            <rect x="20" y="60" width="150" height="70" rx="10"/><text x="38" y="90">Limitless</text><text class="sub" x="38" y="113">1617 torneos</text>
+            <rect x="210" y="60" width="150" height="70" rx="10"/><text x="228" y="90">Auditoría</text><text class="sub" x="228" y="113">duplicados</text>
+            <rect x="400" y="60" width="150" height="70" rx="10"/><text x="418" y="90">Variables</text><text class="sub" x="418" y="113">51 779 columnas</text>
+            <rect x="590" y="60" width="200" height="70" rx="10" class="is-hot"/><text x="608" y="90" class="is-hot">Corte temporal</text><text class="sub is-hot" x="608" y="113">por torneo completo</text>
+            <rect x="20" y="190" width="150" height="70" rx="10"/><text x="38" y="220">Validación</text><text class="sub" x="38" y="243">elige C y modelo</text>
+            <rect x="210" y="190" width="150" height="70" rx="10"/><text x="228" y="220">Test</text><text class="sub" x="228" y="243">42 284 combates</text>
+            <rect x="400" y="190" width="150" height="70" rx="10"/><text x="418" y="220">Bootstrap</text><text class="sub" x="418" y="243">por torneo</text>
+          </g>
+        </svg>
+      </figure>
+      <dl class="case__facts">
+        <div><dt>Sin jugadores</dt><dd>Ni identidad, ni historial, ni teratipos.</dd></div>
+        <div><dt>Simétrico</dt><dd>Cambiar los equipos invierte la predicción.</dd></div>
+        <div><dt>Vocabulario</dt><dd>Se aprende solo con el entrenamiento.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="modelos" aria-labelledby="models-h">
+      <h2 id="models-h">Los sets aportan más que las especies</h2>
+      <p class="lead">Acierto en 42 284 combates de torneos posteriores.</p>
+      <figure class="chart">
+        <ul class="bars bars--from50">
+          <li style="--v: 54.83"><span class="bars__name">Solo especies</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">54,83 %</span></li>
+          <li style="--v: 55.98"><span class="bars__name">LightGBM</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">55,98 %</span></li>
+          <li style="--v: 57.05"><span class="bars__name">Equipos completos</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">57,05 %</span></li>
+          <li style="--v: 57.29"><span class="bars__name">Equipos y parejas</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">57,29 %</span></li>
+          <li style="--v: 57.85" class="is-hot"><span class="bars__name">Logística, validación temporal</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">57,85 %</span></li>
+        </ul>
+        <p class="bars__legend">Las barras empiezan en el 50 %, que es acertar al azar.</p>
+      </figure>
+      <details class="data">
+        <summary>Ver todas las métricas</summary>
+        <table>
+          <caption>Métricas en los mismos 42 284 combates de test</caption>
+          <thead><tr><th scope="col">Modelo</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">ROC-AUC</th><th scope="col" class="r">Log Loss</th></tr></thead>
+          <tbody>
+            <tr><td>Solo especies</td><td class="r">54,83 %</td><td class="r">0,567</td><td class="r">0,690</td></tr>
+            <tr><td>LightGBM</td><td class="r">55,98 %</td><td class="r">0,584</td><td class="r">0,683</td></tr>
+            <tr><td>LightGBM y clúster</td><td class="r">56,02 %</td><td class="r">0,585</td><td class="r">0,683</td></tr>
+            <tr><td>Equipos completos</td><td class="r">57,05 %</td><td class="r">0,602</td><td class="r">0,686</td></tr>
+            <tr><td>Equipos y parejas</td><td class="r">57,29 %</td><td class="r">0,603</td><td class="r">0,691</td></tr>
+            <tr><td>Logística, validación temporal</td><td class="r">57,85 %</td><td class="r">0,613</td><td class="r">0,672</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="project-block" id="confianza" aria-labelledby="conf-h">
+      <h2 id="conf-h">Cuanto más seguro, más acierta</h2>
+      <p class="lead">Acierto de LightGBM según la confianza de su predicción.</p>
+      <figure class="chart">
+        <div class="chart__well">
+          <p class="chart__readout" aria-hidden="true" data-readout></p>
+          <svg class="chart__svg" viewBox="0 0 860 296" role="img" aria-labelledby="conf-t" data-conf data-pts='[["50 a 52 %",15642,51.75,50.95],["52 a 55 %",15144,55.62,53.35],["55 a 60 %",9570,60.74,57.00],["60 a 65 %",1803,68.44,61.61],["65 a 70 %",119,84.03,66.38]]'>
+            <title id="conf-t">Acierto de LightGBM por tramo de confianza: 51,8 % entre el 50 y el 52 %, 55,6 % entre el 52 y el 55 %, 60,7 % entre el 55 y el 60 %, 68,4 % entre el 60 y el 65 % y 84,0 % entre el 65 y el 70 %, con solo 119 combates. En todos los tramos acierta algo más de lo que dice su confianza media.</title>
+            <line class="chart__grid" x1="56" x2="808" y1="264" y2="264"/><text class="chart__tick" x="48" y="268" text-anchor="end">50</text>
+            <line class="chart__grid" x1="56" x2="808" y1="204" y2="204"/><text class="chart__tick" x="48" y="208" text-anchor="end">60</text>
+            <line class="chart__grid" x1="56" x2="808" y1="144" y2="144"/><text class="chart__tick" x="48" y="148" text-anchor="end">70</text>
+            <line class="chart__grid" x1="56" x2="808" y1="84" y2="84"/><text class="chart__tick" x="48" y="88" text-anchor="end">80</text>
+            <line class="chart__grid" x1="56" x2="808" y1="24" y2="24"/><text class="chart__tick" x="48" y="28" text-anchor="end">90 %</text>
+            <text class="chart__tick" x="100" y="284" text-anchor="middle">50 a 52</text><text class="chart__tick" x="260" y="284" text-anchor="middle">52 a 55</text>
+            <text class="chart__tick" x="420" y="284" text-anchor="middle">55 a 60</text><text class="chart__tick" x="580" y="284" text-anchor="middle">60 a 65</text>
+            <text class="chart__tick" x="740" y="284" text-anchor="middle">65 a 70 % de confianza</text>
+            <path class="chart__phase" d="M100 258.3 L260 243.9 L420 222.0 L580 194.3 L740 165.7"/>
+            <path class="chart__line" d="M100 253.5 L260 230.3 L420 199.6 L580 153.4 L740 59.8"/>
+            <circle class="chart__pt" cx="100" cy="253.5" r="4"/><circle class="chart__pt" cx="260" cy="230.3" r="4"/>
+            <circle class="chart__pt" cx="420" cy="199.6" r="4"/><circle class="chart__pt" cx="580" cy="153.4" r="4"/>
+            <circle class="chart__pt is-hot" cx="740" cy="59.8" r="5"/>
+            <text class="chart__note is-hot" x="728" y="52" text-anchor="end">84,0 %, en 119 combates</text>
+            <text class="chart__note" x="500" y="236" text-anchor="start">confianza media</text>
+            <line class="chart__cross" x1="0" x2="0" y1="24" y2="264" data-cross/>
+            <circle class="chart__dot" r="5" cx="0" cy="0" data-dot/>
+            <rect class="chart__hit" x="56" y="24" width="752" height="240" data-hit/>
+          </svg>
+        </div>
+        <figcaption>La línea continua es el acierto y la discontinua, la confianza media del tramo. Siete de cada diez combates quedan por debajo del 55 %.</figcaption>
+      </figure>
+      <details class="data">
+        <summary>Ver los datos</summary>
+        <table>
+          <caption>Acierto de LightGBM por tramo de confianza, en los 42 284 combates de test</caption>
+          <thead><tr><th scope="col">Confianza</th><th scope="col" class="r">Combates</th><th scope="col" class="r">Acierto</th><th scope="col" class="r">Confianza media</th></tr></thead>
+          <tbody>
+            <tr><td>50 a 52 %</td><td class="r">15&#8239;642</td><td class="r">51,8 %</td><td class="r">51,0 %</td></tr>
+            <tr><td>52 a 55 %</td><td class="r">15&#8239;144</td><td class="r">55,6 %</td><td class="r">53,4 %</td></tr>
+            <tr><td>55 a 60 %</td><td class="r">9570</td><td class="r">60,7 %</td><td class="r">57,0 %</td></tr>
+            <tr><td>60 a 65 %</td><td class="r">1803</td><td class="r">68,4 %</td><td class="r">61,6 %</td></tr>
+            <tr><td>65 a 70 %</td><td class="r">119</td><td class="r">84,0 %</td><td class="r">66,4 %</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="project-block" id="torneos" aria-labelledby="boot-h">
+      <h2 id="boot-h">La mejora no se sostiene en M-C</h2>
+      <p class="lead">Bootstrap por torneo completo, sin volver a entrenar.</p>
+      <div class="rules rules--3">
+        <div class="plate">
+          <span class="plate__name">M-A, 190 torneos</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Mejora de acierto en M-A">
+            <span role="row"><span role="cell">mejora</span><span role="cell" class="r">+0,86 puntos</span></span>
+            <span role="row"><span role="cell">IC 95 %</span><span role="cell" class="r">0,29 a 1,52</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">M-B, 166 torneos</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Mejora de acierto en M-B">
+            <span role="row"><span role="cell">mejora</span><span role="cell" class="r">+0,81 puntos</span></span>
+            <span role="row"><span role="cell">IC 95 %</span><span role="cell" class="r">0,17 a 1,47</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">M-C, 81 torneos</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Mejora de acierto en M-C">
+            <span role="row" class="is-hot"><span role="cell">mejora</span><span role="cell" class="r">−0,52 puntos</span></span>
+            <span role="row"><span role="cell">IC 95 %</span><span role="cell" class="r">−1,64 a 0,43</span></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <a class="link" href="https://github.com/jonstanton11/pokemon-champions-ml">Código en GitHub</a>
+      <a class="link" href="../index.html#proyectos">Volver a proyectos</a>
+      <a class="link" href="#main">Volver arriba</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('[data-conf]').forEach((svg) => {
+  const pts = JSON.parse(svg.dataset.pts);
+  const cross = svg.querySelector('[data-cross]'), dot = svg.querySelector('[data-dot]'), out = svg.parentNode.querySelector('[data-readout]');
+  const n = new Intl.NumberFormat('es-ES'), pc = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const hit = svg.querySelector('[data-hit]');
+  hit.addEventListener('pointermove', (ev) => {
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const i = Math.min(pts.length - 1, Math.max(0, Math.round((p.x - 100) / 160)));
+    const [tramo, combates, acierto] = pts[i], x = 100 + i * 160, y = 264 - 6 * (acierto - 50);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+    svg.classList.add('is-hover'); out.textContent = `${tramo}: ${pc.format(acierto)} % en ${n.format(combates)} combates`;
+  });
+  hit.addEventListener('pointerleave', () => { svg.classList.remove('is-hover'); out.textContent = ''; });
+});
+</script>
+</body>
+</html>

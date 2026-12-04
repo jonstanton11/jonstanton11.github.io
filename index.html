@@ -27,7 +27,10 @@
     <div class="ficha__tools">
       <p class="ficha__label">Con qué trabajo</p>
       <ul class="tags">
-        <li>python</li><li>pytorch</li><li>airflow</li><li>mlflow</li><li>docker</li>
+        <li>python</li><li>pytorch</li><li>gymnasium</li><li>pystk2</li>
+        <li>airflow</li><li>mlflow</li><li>fastapi</li><li>docker</li><li>evidently</li>
+        <li>mcp</li><li>openai</li><li>sqlite</li><li>numpy</li><li>pinecone</li>
+        <li>pandas</li><li>scikit-learn</li><li>lightgbm</li><li>scipy</li><li>seaborn</li>
       </ul>
     </div>
     <div class="ficha__actions">
@@ -86,6 +89,43 @@
             <span class="tile__line">Predice cuánto dura un taxi y vigila el modelo</span>
           </a>
         </li>
+        <li data-kind="ia">
+          <a class="tile" href="proyectos/rag-mcp.html">
+            <span class="tile__tag">RAG</span>
+            <span class="tile__well" data-slot="p3" data-kind="product" data-alt="Tiempo por consulta del índice vectorial local según su tamaño">
+              <span class="plate">
+                <span class="plate__name">Índice local, tiempo por consulta</span>
+                <span class="mini-table" role="table" aria-label="Tamaño del fichero y mediana del tiempo por consulta del índice local, según el número de fragmentos">
+                  <span role="row"><span role="columnheader">fragmentos</span><span role="columnheader" class="r">fichero</span><span role="columnheader" class="r">mediana</span></span>
+                  <span role="row"><span role="cell">5000</span><span role="cell" class="r">44 MB</span><span role="cell" class="r">2,4 ms</span></span>
+                  <span role="row" class="is-hot"><span role="cell">20000</span><span role="cell" class="r">175 MB</span><span role="cell" class="r">6,5 ms</span></span>
+                  <span role="row"><span role="cell">80000</span><span role="cell" class="r">700 MB</span><span role="cell" class="r">24,2 ms</span></span>
+                </span>
+              </span>
+            </span>
+            <span class="tile__title">rag-mcp</span>
+            <span class="tile__line">Un RAG con memoria que cualquier IA puede usar</span>
+          </a>
+        </li>
+        <li data-kind="ml">
+          <a class="tile" href="proyectos/pokemon-champions.html">
+            <span class="tile__tag">Clasificación</span>
+            <span class="tile__well" data-slot="p4" data-kind="product" data-alt="Acierto de cada modelo al predecir el ganador de combates de Pokémon Champions">
+              <span class="plate">
+                <span class="plate__name">Acierto en 42284 combates futuros</span>
+                <span class="mini-table mini-table--2" role="table" aria-label="Porcentaje de ganadores acertados por cada modelo en los combates de test">
+                  <span role="row"><span role="columnheader">modelo</span><span role="columnheader" class="r">acierto</span></span>
+                  <span role="row"><span role="cell">solo especies</span><span role="cell" class="r">54,83 %</span></span>
+                  <span role="row"><span role="cell">lightgbm</span><span role="cell" class="r">55,98 %</span></span>
+                  <span role="row"><span role="cell">equipos completos</span><span role="cell" class="r">57,05 %</span></span>
+                  <span role="row" class="is-hot"><span role="cell">logística temporal</span><span role="cell" class="r">57,85 %</span></span>
+                </span>
+              </span>
+            </span>
+            <span class="tile__title">pokemon-champions-ml</span>
+            <span class="tile__line">Predice quién gana un combate mirando solo los equipos</span>
+          </a>
+        </li>
       </ul>
     </section>
 
@@ -94,23 +134,35 @@
       <figure class="case__well toolmap">
         <table>
           <caption class="visually-hidden">Herramientas usadas en cada proyecto</caption>
-          <thead><tr><th scope="col">herramienta</th><th scope="col" class="c"><a class="link" href="proyectos/dqn-supertuxkart.html">dqn</a></th><th scope="col" class="c"><a class="link" href="proyectos/nyc-taxi-mlops.html">nyc-taxi</a></th></tr></thead>
+          <thead><tr><th scope="col">herramienta</th><th scope="col" class="c"><a class="link" href="proyectos/dqn-supertuxkart.html">dqn</a></th><th scope="col" class="c"><a class="link" href="proyectos/nyc-taxi-mlops.html">nyc-taxi</a></th><th scope="col" class="c"><a class="link" href="proyectos/rag-mcp.html">rag-mcp</a></th><th scope="col" class="c"><a class="link" href="proyectos/pokemon-champions.html">pokemon</a></th></tr></thead>
           <tbody>
-            <tr class="is-hot"><th scope="row">python</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">pytorch</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td></tr>
-            <tr><th scope="row">gymnasium</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td></tr>
-            <tr><th scope="row">pandas</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">scikit-learn</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">xgboost</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">airflow</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">mlflow</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">fastapi</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">docker</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">postgresql</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">evidently</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">grafana</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">pytest</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
-            <tr><th scope="row">github actions</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
+            <tr class="is-hot"><th scope="row">python</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
+            <tr class="is-hot"><th scope="row">numpy</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
+            <tr><th scope="row">pytorch</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">gymnasium</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">pandas</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
+            <tr><th scope="row">scikit-learn</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
+            <tr><th scope="row">scipy</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
+            <tr><th scope="row">xgboost</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">lightgbm</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
+            <tr><th scope="row">airflow</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">mlflow</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">fastapi</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">docker</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">postgresql</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">evidently</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">grafana</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">pytest</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">github actions</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">mcp</th><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td></tr>
+            <tr><th scope="row">openai</th><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td></tr>
+            <tr><th scope="row">pinecone</th><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td></tr>
+            <tr><th scope="row">sqlite</th><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td></tr>
+            <tr><th scope="row">pypdf</th><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td></tr>
+            <tr><th scope="row">matplotlib</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
+            <tr><th scope="row">seaborn</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
+            <tr><th scope="row">jupyter</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
+            <tr><th scope="row">latex</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">sí</span></td></tr>
           </tbody>
         </table>
         <figcaption>Los puntos en bermellón marcan lo que usan todos los proyectos.</figcaption>
@@ -120,10 +172,10 @@
     <section class="how" aria-labelledby="how-h">
       <h2 id="how-h">Cómo llevo un encargo</h2>
       <ol class="how__list">
-        <li><h3>Partirlo en pasos</h3><p>Fases de entrenamiento o tareas de un DAG.</p></li>
+        <li><h3>Partirlo en pasos</h3><p>Fases de entrenamiento, tareas de un DAG o módulos.</p></li>
         <li><h3>Guardar cada versión</h3><p>Checkpoints y runs de MLflow, con su métrica.</p></li>
         <li><h3>Medir antes de cambiar</h3><p>Solo sustituye al anterior lo que mejora.</p></li>
-        <li><h3>Dejarlo documentado</h3><p>README, guía de problemas y tests en CI.</p></li>
+        <li><h3>Dejarlo documentado</h3><p>README y tests, en CI o sin claves ni red.</p></li>
       </ol>
     </section>
 
