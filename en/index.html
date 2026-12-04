@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data engineering portfolio</title>
+<meta name="description" content="Data engineering projects, each one showing what it produces.">
+<link rel="alternate" hreflang="es" href="https://jonstanton11.github.io/">
+<link rel="alternate" hreflang="en" href="https://jonstanton11.github.io/en/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="container layout">
+  <aside class="ficha" aria-label="Profile">
+    <div class="ficha__id">
+      <p class="ficha__name">Jon Stanton Isasi</p>
+      <p class="ficha__role">Data engineering</p>
+    </div>
+    <p class="ficha__bio">I build pipelines that train, measure and serve models.</p>
+    <ul class="ficha__facts">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>Spanish, Basque and English</li>
+    </ul>
+    <div class="ficha__tools">
+      <p class="ficha__label">What I work with</p>
+      <ul class="tags">
+        <li>python</li><li>pytorch</li><li>gymnasium</li><li>pystk2</li>
+        <li>airflow</li><li>mlflow</li><li>fastapi</li><li>docker</li><li>evidently</li>
+        <li>mcp</li><li>openai</li><li>sqlite</li><li>numpy</li><li>pinecone</li>
+        <li>pandas</li><li>scikit-learn</li><li>lightgbm</li><li>scipy</li><li>seaborn</li>
+        <li>playwright</li><li>requests</li><li>beautifulsoup</li><li>rapidfuzz</li><li>matplotlib</li>
+      </ul>
+    </div>
+    <div class="ficha__actions">
+      <a class="btn btn--primary" href="mailto:stantonjon4@gmail.com">Send an email</a>
+      <a class="link" href="#contacto">Download CV</a>
+    </div>
+    <nav class="ficha__nav" aria-label="Sections">
+      <a href="#proyectos">Projects</a>
+      <a href="#herramientas">Tools</a>
+      <a href="#contacto">Contact</a>
+      <a href="../index.html" lang="es" hreflang="es">Castellano</a>
+    </nav>
+  </aside>
+
+  <main id="main" class="main">
+    <section class="intro" aria-labelledby="work-h">
+      <h1 id="work-h">Data that arrives clean and on time</h1>
+    </section>
+    <section class="work" id="proyectos" aria-label="Projects">
+      <ul class="tiles">
+        <li data-kind="ml">
+          <a class="tile" href="proyectos/dqn-supertuxkart.html">
+            <span class="tile__tag">Reinforcement</span>
+            <span class="tile__well" data-slot="p1" data-kind="product" data-alt="Training curve of the DQN agent in SuperTuxKart">
+              <span class="plate">
+                <span class="plate__name">Reward, last 50 episodes</span>
+                <span class="mini-table" role="table" aria-label="Mean reward over the last 50 episodes of each training phase">
+                  <span role="row"><span role="columnheader">phase</span><span role="columnheader" class="r">episodes</span><span role="columnheader" class="r">mean</span></span>
+                  <span role="row"><span role="cell">random</span><span role="cell" class="r">20</span><span role="cell" class="r">-44</span></span>
+                  <span role="row"><span role="cell">1 track</span><span role="cell" class="r">266</span><span role="cell" class="r">96</span></span>
+                  <span role="row"><span role="cell">6 tracks</span><span role="cell" class="r">8354</span><span role="cell" class="r">106</span></span>
+                  <span role="row" class="is-hot"><span role="cell">all</span><span role="cell" class="r">943</span><span role="cell" class="r">114</span></span>
+                </span>
+              </span>
+            </span>
+            <span class="tile__title">dqn-supertuxkart</span>
+            <span class="tile__line">A DQN agent that learns to race in SuperTuxKart</span>
+          </a>
+        </li>
+        <li data-kind="ml">
+          <a class="tile" href="proyectos/nyc-taxi-mlops.html">
+            <span class="tile__tag">MLOps</span>
+            <span class="tile__well" data-slot="p2" data-kind="product" data-alt="Monthly error of the New York taxi trip duration model">
+              <span class="plate">
+                <span class="plate__name">Error of the January model, 2021</span>
+                <span class="mini-table" role="table" aria-label="Trips and RMSE in minutes of the model trained on January 2021, by month">
+                  <span role="row"><span role="columnheader">month</span><span role="columnheader" class="r">trips</span><span role="columnheader" class="r">rmse</span></span>
+                  <span role="row"><span role="cell">february</span><span role="cell" class="r">64572</span><span role="cell" class="r">6.59</span></span>
+                  <span role="row"><span role="cell">june</span><span role="cell" class="r">86737</span><span role="cell" class="r">7.62</span></span>
+                  <span role="row" class="is-hot"><span role="cell">october</span><span role="cell" class="r">110891</span><span role="cell" class="r">8.00</span></span>
+                  <span role="row"><span role="cell">december</span><span role="cell" class="r">99961</span><span role="cell" class="r">7.15</span></span>
+                </span>
+              </span>
+            </span>
+            <span class="tile__title">nyc-taxi-mlops</span>
+            <span class="tile__line">Predicts how long a taxi ride takes and watches the model</span>
+          </a>
+        </li>
+        <li data-kind="ia">
+          <a class="tile" href="proyectos/rag-mcp.html">
+            <span class="tile__tag">RAG</span>
+            <span class="tile__well" data-slot="p3" data-kind="product" data-alt="Query time of the local vector index by size">
+              <span class="plate">
+                <span class="plate__name">Local index, time per query</span>
+                <span class="mini-table" role="table" aria-label="File size and median query time of the local index, by number of chunks">
+                  <span role="row"><span role="columnheader">chunks</span><span role="columnheader" class="r">file</span><span role="columnheader" class="r">median</span></span>
+                  <span role="row"><span role="cell">5000</span><span role="cell" class="r">44 MB</span><span role="cell" class="r">2.4 ms</span></span>
+                  <span role="row" class="is-hot"><span role="cell">20000</span><span role="cell" class="r">175 MB</span><span role="cell" class="r">6.5 ms</span></span>
+                  <span role="row"><span role="cell">80000</span><span role="cell" class="r">700 MB</span><span role="cell" class="r">24.2 ms</span></span>
+                </span>
+              </span>
+            </span>
+            <span class="tile__title">rag-mcp</span>
+            <span class="tile__line">A RAG with memory that any AI can use</span>
+          </a>
+        </li>
+        <li data-kind="ml">
+          <a class="tile" href="proyectos/pokemon-champions.html">
+            <span class="tile__tag">Classification</span>
+            <span class="tile__well" data-slot="p4" data-kind="product" data-alt="Accuracy of each model at predicting the winner of Pokémon Champions battles">
+              <span class="plate">
+                <span class="plate__name">Accuracy on 42284 future battles</span>
+                <span class="mini-table mini-table--2" role="table" aria-label="Share of winners each model got right in the test battles">
+                  <span role="row"><span role="columnheader">model</span><span role="columnheader" class="r">accuracy</span></span>
+                  <span role="row"><span role="cell">species only</span><span role="cell" class="r">54.83 %</span></span>
+                  <span role="row"><span role="cell">lightgbm</span><span role="cell" class="r">55.98 %</span></span>
+                  <span role="row"><span role="cell">full teams</span><span role="cell" class="r">57.05 %</span></span>
+                  <span role="row" class="is-hot"><span role="cell">temporal logistic</span><span role="cell" class="r">57.85 %</span></span>
+                </span>
+              </span>
+            </span>
+            <span class="tile__title">pokemon-champions-ml</span>
+            <span class="tile__line">Predicts who wins a battle from the teams alone</span>
+          </a>
+        </li>
+        <li data-kind="ml">
+          <a class="tile" href="proyectos/athletic-xi.html">
+            <span class="tile__tag">Scraping and ML</span>
+            <span class="tile__well" data-slot="p5" data-kind="product" data-alt="Athletic Club starters the prediction got right in league matches">
+              <span class="plate">
+                <span class="plate__name">Starters right out of 11, league</span>
+                <span class="mini-table mini-table--2" role="table" aria-label="Starters right out of 11 in four league matches of the backtest">
+                  <span role="row"><span role="columnheader">opponent</span><span role="columnheader" class="r">hits</span></span>
+                  <span role="row"><span role="cell">sevilla</span><span role="cell" class="r">9</span></span>
+                  <span role="row"><span role="cell">celta</span><span role="cell" class="r">5</span></span>
+                  <span role="row" class="is-hot"><span role="cell">elche</span><span role="cell" class="r">10</span></span>
+                  <span role="row"><span role="cell">rayo vallecano</span><span role="cell" class="r">9</span></span>
+                </span>
+              </span>
+            </span>
+            <span class="tile__title">athletic-xi-predictor</span>
+            <span class="tile__line">Predicts Athletic’s starting eleven before every match</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="stack" id="herramientas" aria-labelledby="stack-h">
+      <h2 id="stack-h">What each project is built with</h2>
+      <figure class="case__well toolmap">
+        <table>
+          <caption class="visually-hidden">Tools used in each project</caption>
+          <thead><tr><th scope="col">tool</th><th scope="col" class="c"><a class="link" href="proyectos/dqn-supertuxkart.html">dqn</a></th><th scope="col" class="c"><a class="link" href="proyectos/nyc-taxi-mlops.html">nyc-taxi</a></th><th scope="col" class="c"><a class="link" href="proyectos/rag-mcp.html">rag-mcp</a></th><th scope="col" class="c"><a class="link" href="proyectos/pokemon-champions.html">pokemon</a></th><th scope="col" class="c"><a class="link" href="proyectos/athletic-xi.html">athletic</a></th></tr></thead>
+          <tbody>
+            <tr class="is-hot"><th scope="row">python</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td></tr>
+            <tr class="is-hot"><th scope="row">numpy</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td></tr>
+            <tr><th scope="row">pytorch</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">gymnasium</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">pandas</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td></tr>
+            <tr><th scope="row">scikit-learn</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td></tr>
+            <tr><th scope="row">scipy</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td></tr>
+            <tr><th scope="row">xgboost</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">lightgbm</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td></tr>
+            <tr><th scope="row">airflow</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">mlflow</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">fastapi</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">docker</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">postgresql</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">evidently</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">grafana</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">pytest</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">github actions</th><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">mcp</th><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">openai</th><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">pinecone</th><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">sqlite</th><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">pypdf</th><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td></tr>
+            <tr><th scope="row">playwright</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td></tr>
+            <tr><th scope="row">requests</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td></tr>
+            <tr><th scope="row">beautifulsoup</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td></tr>
+            <tr><th scope="row">rapidfuzz</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td></tr>
+            <tr><th scope="row">matplotlib</th><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td></tr>
+            <tr><th scope="row">seaborn</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td></tr>
+            <tr><th scope="row">jupyter</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td></tr>
+            <tr><th scope="row">latex</th><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="toolmap__dot" aria-hidden="true"></span><span class="visually-hidden">yes</span></td><td class="c"></td></tr>
+          </tbody>
+        </table>
+        <figcaption>The vermilion dots mark what every project uses.</figcaption>
+      </figure>
+    </section>
+
+    <section class="how" aria-labelledby="how-h">
+      <h2 id="how-h">How I run a job</h2>
+      <ol class="how__list">
+        <li><h3>Split it into steps</h3><p>Training phases, DAG tasks or modules.</p></li>
+        <li><h3>Keep every version</h3><p>Checkpoints and MLflow runs, each with its metric.</p></li>
+        <li><h3>Measure before changing</h3><p>Only what improves replaces the previous one.</p></li>
+        <li><h3>Leave it documented</h3><p>README and tests, in CI or with no keys or network.</p></li>
+      </ol>
+    </section>
+
+    <section class="contact" id="contacto" aria-labelledby="contact-h">
+      <div class="contact__well">
+      <h2 id="contact-h">Tell me which data is not arriving</h2>
+      <p class="contact__mail"><a href="mailto:stantonjon4@gmail.com">stantonjon4@gmail.com</a></p>
+      <div class="contact__actions">
+        <a class="btn btn--primary" href="mailto:stantonjon4@gmail.com">Send an email</a>
+        <a class="btn btn--quiet" href="#contacto">Download CV</a>
+        <a class="btn btn--quiet" href="https://github.com/jonstanton11">GitHub</a>
+      </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>Handmade in HTML and CSS, published on GitHub Pages.</p>
+      <a class="link" href="#main">Back to top</a>
+    </footer>
+  </main>
+</div>
+
+<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+</body>
+</html>

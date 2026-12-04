@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pokemon-champions-ml: who wins, before it starts</title>
+<meta name="description" content="Predicting the winner of a Pokémon Champions battle from the two teams, with a time split by tournament, symmetric logistic regression and LightGBM.">
+<link rel="alternate" hreflang="es" href="https://jonstanton11.github.io/proyectos/pokemon-champions.html">
+<link rel="alternate" hreflang="en" href="https://jonstanton11.github.io/en/proyectos/pokemon-champions.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- Sources: repo jonstanton11/pokemon-champions-ml, notebook PokemonChampion.ipynb (saved outputs):
+     audit in cells 5, 7 and 11; per-team matrix in 39; splits in 51; model comparison in 67;
+     LightGBM confidence in 71; per-tournament bootstrap in 74. Data from play.limitlesstcg.com, not published. -->
+
+<div class="container layout">
+  <aside class="ficha" aria-label="Profile">
+    <div class="ficha__id">
+      <p class="ficha__name">Jon Stanton Isasi</p>
+      <p class="ficha__role">Data engineering</p>
+    </div>
+    <p class="ficha__bio">I build pipelines that train, measure and serve models.</p>
+    <div class="ficha__tools">
+      <p class="ficha__label">In this project</p>
+      <ul class="tags">
+        <li>pandas</li><li>scikit-learn</li><li>lightgbm</li><li>scipy</li><li>seaborn</li>
+      </ul>
+    </div>
+    <div class="ficha__actions">
+      <a class="btn btn--primary" href="https://github.com/jonstanton11/pokemon-champions-ml">View on GitHub</a>
+    </div>
+    <nav class="ficha__nav" aria-label="Sections">
+      <a href="../index.html#proyectos">All projects</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#modelos">Models</a>
+      <a href="#confianza">Confidence</a>
+      <a href="#torneos">Tournaments</a>
+      <a href="../../proyectos/pokemon-champions.html" lang="es" hreflang="es">Castellano</a>
+    </nav>
+  </aside>
+
+  <main id="main" class="main">
+    <header class="project-head">
+      <h1>Who wins, before it starts</h1>
+      <p class="lead">Predicts the winner of a battle from the two teams.</p>
+      <div class="project-head__actions">
+        <a class="btn btn--primary" href="https://github.com/jonstanton11/pokemon-champions-ml">View the code</a>
+        <a class="btn btn--quiet" href="#modelos">See the results</a>
+      </div>
+    </header>
+
+    <section class="summary" aria-labelledby="sum-h">
+      <h2 id="sum-h" class="visually-hidden">Summary</h2>
+      <dl class="stats stats--text">
+        <div><dt>Challenge</dt><dd>Predict without knowing who plays.</dd></div>
+        <div><dt>Solution</dt><dd>Full teams and a time split by tournament.</dd></div>
+        <div><dt>Result</dt><dd>57.85% accuracy, against 54.83%.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="pipeline" aria-labelledby="pipe-h">
+      <h2 id="pipe-h">No future tournament in training</h2>
+      <p class="lead">Each regulation is split by date and by whole tournament.</p>
+      <figure class="case__well">
+        <svg class="dag" viewBox="0 20 860 250" role="img" aria-labelledby="pipe-t">
+          <title id="pipe-t">Pipeline: 1617 tournaments and 210,338 battles from Limitless go through an audit for duplicates and labels. A sparse matrix of 85,567 teams with 51,779 columns is built. Each regulation is split by date: older tournaments for training, the latest training ones for validation and the last ones for the test. That validation picks the model, which is evaluated once on the test and then with a per-tournament bootstrap.</title>
+          <g class="dag__edges">
+            <path d="M170 95H210"/><path d="M360 95H400"/><path d="M550 95H590"/>
+            <path d="M690 130V160H95V190"/>
+            <path d="M170 225H210"/><path d="M360 225H400"/>
+          </g>
+          <g class="dag__nodes">
+            <rect x="20" y="60" width="150" height="70" rx="10"/><text x="38" y="90">Limitless</text><text class="sub" x="38" y="113">1617 tournaments</text>
+            <rect x="210" y="60" width="150" height="70" rx="10"/><text x="228" y="90">Audit</text><text class="sub" x="228" y="113">duplicates</text>
+            <rect x="400" y="60" width="150" height="70" rx="10"/><text x="418" y="90">Features</text><text class="sub" x="418" y="113">51,779 columns</text>
+            <rect x="590" y="60" width="200" height="70" rx="10" class="is-hot"/><text x="608" y="90" class="is-hot">Time split</text><text class="sub is-hot" x="608" y="113">by whole tournament</text>
+            <rect x="20" y="190" width="150" height="70" rx="10"/><text x="38" y="220">Validation</text><text class="sub" x="38" y="243">picks C and model</text>
+            <rect x="210" y="190" width="150" height="70" rx="10"/><text x="228" y="220">Test</text><text class="sub" x="228" y="243">42,284 battles</text>
+            <rect x="400" y="190" width="150" height="70" rx="10"/><text x="418" y="220">Bootstrap</text><text class="sub" x="418" y="243">per tournament</text>
+          </g>
+        </svg>
+      </figure>
+      <dl class="case__facts">
+        <div><dt>No players</dt><dd>No identity, no history, no Tera types.</dd></div>
+        <div><dt>Symmetric</dt><dd>Swapping the teams flips the prediction.</dd></div>
+        <div><dt>Vocabulary</dt><dd>Learned from training only.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="modelos" aria-labelledby="models-h">
+      <h2 id="models-h">Sets add more than species</h2>
+      <p class="lead">Accuracy on 42,284 battles from later tournaments.</p>
+      <figure class="chart">
+        <ul class="bars bars--from50">
+          <li style="--v: 54.83"><span class="bars__name">Species only</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">54.83%</span></li>
+          <li style="--v: 55.98"><span class="bars__name">LightGBM</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">55.98%</span></li>
+          <li style="--v: 57.05"><span class="bars__name">Full teams</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">57.05%</span></li>
+          <li style="--v: 57.29"><span class="bars__name">Teams and pairs</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">57.29%</span></li>
+          <li style="--v: 57.85" class="is-hot"><span class="bars__name">Logistic, time validation</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">57.85%</span></li>
+        </ul>
+        <p class="bars__legend">The bars start at 50%, a coin toss.</p>
+      </figure>
+      <details class="data">
+        <summary>Show every metric</summary>
+        <table>
+          <caption>Metrics on the 42,284 test battles</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">ROC-AUC</th><th scope="col" class="r">Log Loss</th></tr></thead>
+          <tbody>
+            <tr><td>Species only</td><td class="r">54.83%</td><td class="r">0.567</td><td class="r">0.690</td></tr>
+            <tr><td>LightGBM</td><td class="r">55.98%</td><td class="r">0.584</td><td class="r">0.683</td></tr>
+            <tr><td>LightGBM and cluster</td><td class="r">56.02%</td><td class="r">0.585</td><td class="r">0.683</td></tr>
+            <tr><td>Full teams</td><td class="r">57.05%</td><td class="r">0.602</td><td class="r">0.686</td></tr>
+            <tr><td>Teams and pairs</td><td class="r">57.29%</td><td class="r">0.603</td><td class="r">0.691</td></tr>
+            <tr><td>Logistic, time validation</td><td class="r">57.85%</td><td class="r">0.613</td><td class="r">0.672</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="project-block" id="confianza" aria-labelledby="conf-h">
+      <h2 id="conf-h">The surer it is, the more it gets right</h2>
+      <p class="lead">LightGBM accuracy by how sure it is.</p>
+      <figure class="chart">
+        <div class="chart__well">
+          <p class="chart__readout" aria-hidden="true" data-readout></p>
+          <svg class="chart__svg" viewBox="0 0 860 296" role="img" aria-labelledby="conf-t" data-conf data-pts='[["50 to 52%",15642,51.75,50.95],["52 to 55%",15144,55.62,53.35],["55 to 60%",9570,60.74,57.00],["60 to 65%",1803,68.44,61.61],["65 to 70%",119,84.03,66.38]]'>
+            <title id="conf-t">LightGBM accuracy by confidence band: 51.8% between 50 and 52%, 55.6% between 52 and 55%, 60.7% between 55 and 60%, 68.4% between 60 and 65% and 84.0% between 65 and 70%, with only 119 battles. In every band it gets slightly more right than its mean confidence says.</title>
+            <line class="chart__grid" x1="56" x2="808" y1="264" y2="264"/><text class="chart__tick" x="48" y="268" text-anchor="end">50</text>
+            <line class="chart__grid" x1="56" x2="808" y1="204" y2="204"/><text class="chart__tick" x="48" y="208" text-anchor="end">60</text>
+            <line class="chart__grid" x1="56" x2="808" y1="144" y2="144"/><text class="chart__tick" x="48" y="148" text-anchor="end">70</text>
+            <line class="chart__grid" x1="56" x2="808" y1="84" y2="84"/><text class="chart__tick" x="48" y="88" text-anchor="end">80</text>
+            <line class="chart__grid" x1="56" x2="808" y1="24" y2="24"/><text class="chart__tick" x="48" y="28" text-anchor="end">90%</text>
+            <text class="chart__tick" x="100" y="284" text-anchor="middle">50 to 52</text><text class="chart__tick" x="260" y="284" text-anchor="middle">52 to 55</text>
+            <text class="chart__tick" x="420" y="284" text-anchor="middle">55 to 60</text><text class="chart__tick" x="580" y="284" text-anchor="middle">60 to 65</text>
+            <text class="chart__tick" x="740" y="284" text-anchor="middle">65 to 70% confidence</text>
+            <path class="chart__phase" d="M100 258.3 L260 243.9 L420 222.0 L580 194.3 L740 165.7"/>
+            <path class="chart__line" d="M100 253.5 L260 230.3 L420 199.6 L580 153.4 L740 59.8"/>
+            <circle class="chart__pt" cx="100" cy="253.5" r="4"/><circle class="chart__pt" cx="260" cy="230.3" r="4"/>
+            <circle class="chart__pt" cx="420" cy="199.6" r="4"/><circle class="chart__pt" cx="580" cy="153.4" r="4"/>
+            <circle class="chart__pt is-hot" cx="740" cy="59.8" r="5"/>
+            <text class="chart__note is-hot" x="728" y="52" text-anchor="end">84.0%, on 119 battles</text>
+            <text class="chart__note" x="500" y="236" text-anchor="start">mean confidence</text>
+            <line class="chart__cross" x1="0" x2="0" y1="24" y2="264" data-cross/>
+            <circle class="chart__dot" r="5" cx="0" cy="0" data-dot/>
+            <rect class="chart__hit" x="56" y="24" width="752" height="240" data-hit/>
+          </svg>
+        </div>
+        <figcaption>Solid line, accuracy. Dashed line, mean confidence. Seven in ten battles sit below 55%.</figcaption>
+      </figure>
+      <details class="data">
+        <summary>Show the data</summary>
+        <table>
+          <caption>LightGBM accuracy by confidence band, on the 42,284 test battles</caption>
+          <thead><tr><th scope="col">Confidence</th><th scope="col" class="r">Battles</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Mean confidence</th></tr></thead>
+          <tbody>
+            <tr><td>50 to 52%</td><td class="r">15,642</td><td class="r">51.8%</td><td class="r">51.0%</td></tr>
+            <tr><td>52 to 55%</td><td class="r">15,144</td><td class="r">55.6%</td><td class="r">53.4%</td></tr>
+            <tr><td>55 to 60%</td><td class="r">9570</td><td class="r">60.7%</td><td class="r">57.0%</td></tr>
+            <tr><td>60 to 65%</td><td class="r">1803</td><td class="r">68.4%</td><td class="r">61.6%</td></tr>
+            <tr><td>65 to 70%</td><td class="r">119</td><td class="r">84.0%</td><td class="r">66.4%</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="project-block" id="torneos" aria-labelledby="boot-h">
+      <h2 id="boot-h">The gain does not hold in M-C</h2>
+      <p class="lead">Bootstrap by whole tournament, with no retraining.</p>
+      <div class="rules rules--3">
+        <div class="plate">
+          <span class="plate__name">M-A, 190 tournaments</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Accuracy gain in M-A">
+            <span role="row"><span role="cell">gain</span><span role="cell" class="r">+0.86 points</span></span>
+            <span role="row"><span role="cell">95% CI</span><span role="cell" class="r">0.29 to 1.52</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">M-B, 166 tournaments</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Accuracy gain in M-B">
+            <span role="row"><span role="cell">gain</span><span role="cell" class="r">+0.81 points</span></span>
+            <span role="row"><span role="cell">95% CI</span><span role="cell" class="r">0.17 to 1.47</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">M-C, 81 tournaments</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Accuracy gain in M-C">
+            <span role="row" class="is-hot"><span role="cell">gain</span><span role="cell" class="r">−0.52 points</span></span>
+            <span role="row"><span role="cell">95% CI</span><span role="cell" class="r">−1.64 to 0.43</span></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <a class="link" href="https://github.com/jonstanton11/pokemon-champions-ml">Code on GitHub</a>
+      <a class="link" href="../index.html#proyectos">Back to projects</a>
+      <a class="link" href="#main">Back to top</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('[data-conf]').forEach((svg) => {
+  const pts = JSON.parse(svg.dataset.pts);
+  const cross = svg.querySelector('[data-cross]'), dot = svg.querySelector('[data-dot]'), out = svg.parentNode.querySelector('[data-readout]');
+  const n = new Intl.NumberFormat('en-GB'), pc = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const hit = svg.querySelector('[data-hit]');
+  hit.addEventListener('pointermove', (ev) => {
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const i = Math.min(pts.length - 1, Math.max(0, Math.round((p.x - 100) / 160)));
+    const [tramo, combates, acierto] = pts[i], x = 100 + i * 160, y = 264 - 6 * (acierto - 50);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+    svg.classList.add('is-hover'); out.textContent = `${tramo}: ${pc.format(acierto)}% on ${n.format(combates)} battles`;
+  });
+  hit.addEventListener('pointerleave', () => { svg.classList.remove('is-hover'); out.textContent = ''; });
+});
+</script>
+</body>
+</html>

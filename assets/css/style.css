@@ -3,6 +3,7 @@
  * axes: light/grotesk-sans/chromatic-orange · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 · weakest: P, the calm sheet borrows from the user's references; the vermilion marks the one hot path in every miniature, so the accent carries meaning */
 /* Hallmark · waive 59 · the 40px gap sits between the intro headline and the project grid it heads · the headline and the tiles are one composition, split only so the first screen ends at the grid */
+/* Hallmark · waive 77 · en/proyectos/pokemon-champions.html "Sets add more than species" · the section's mass is the five-bar chart plus its metrics table, the same as its Spanish twin, which passes; the shorter English labels just make the bars measure under 300px */
 @import url("./tokens.css");
 @import url("./base.css");
 

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rag-mcp: your books, searchable from any AI</title>
+<meta name="description" content="MCP server with RAG over a local vector index in SQLite and numpy, conversation memory and long-term memories.">
+<link rel="alternate" hreflang="es" href="https://jonstanton11.github.io/proyectos/rag-mcp.html">
+<link rel="alternate" hreflang="en" href="https://jonstanton11.github.io/en/proyectos/rag-mcp.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- Sources: repo jonstanton11/rag-mcp (server.py, rag.py, almacen_local.py, indexar.py, migrar_pinecone.py, memoria.py);
+     the code comes from the notebook 04_IAGenerativaa/RAG/02_Servidor_MCP_RAG_con_memoria.ipynb;
+     times and sizes measured with the repo's bench_indice.py (random 1536-dim vectors) on 4/12/2026;
+     the test log is the real output of test_local.py, which fakes OpenAI and Pinecone. -->
+
+<div class="container layout">
+  <aside class="ficha" aria-label="Profile">
+    <div class="ficha__id">
+      <p class="ficha__name">Jon Stanton Isasi</p>
+      <p class="ficha__role">Data engineering</p>
+    </div>
+    <p class="ficha__bio">I build pipelines that train, measure and serve models.</p>
+    <div class="ficha__tools">
+      <p class="ficha__label">In this project</p>
+      <ul class="tags">
+        <li>mcp</li><li>openai</li><li>sqlite</li><li>numpy</li><li>pinecone</li>
+      </ul>
+    </div>
+    <div class="ficha__actions">
+      <a class="btn btn--primary" href="https://github.com/jonstanton11/rag-mcp">View on GitHub</a>
+    </div>
+    <nav class="ficha__nav" aria-label="Sections">
+      <a href="../index.html#proyectos">All projects</a>
+      <a href="#flujo">Flow</a>
+      <a href="#indice">Index</a>
+      <a href="#rendimiento">Performance</a>
+      <a href="#herramientas">Tools</a>
+      <a href="#pruebas">Tests</a>
+      <a href="../../proyectos/rag-mcp.html" lang="es" hreflang="es">Castellano</a>
+    </nav>
+  </aside>
+
+  <main id="main" class="main">
+    <header class="project-head">
+      <h1>Your books, searchable from any AI</h1>
+      <p class="lead">An MCP server that searches, answers and remembers every conversation.</p>
+      <div class="project-head__actions">
+        <a class="btn btn--primary" href="https://github.com/jonstanton11/rag-mcp">View the code</a>
+        <a class="btn btn--quiet" href="#flujo">See the flow</a>
+      </div>
+    </header>
+
+    <section class="summary" aria-labelledby="sum-h">
+      <h2 id="sum-h" class="visually-hidden">Summary</h2>
+      <dl class="stats stats--text">
+        <div><dt>Challenge</dt><dd>Take a RAG out of a notebook.</dd></div>
+        <div><dt>Solution</dt><dd>An MCP server with a local index and memory.</dd></div>
+        <div><dt>Result</dt><dd>12 tools, tested with no keys or network.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="flujo" aria-labelledby="flow-h">
+      <h2 id="flow-h">It understands follow-up questions</h2>
+      <p class="lead">Before searching, it rewrites the question using the conversation.</p>
+      <figure class="case__well">
+        <svg class="dag" viewBox="0 20 860 280" role="img" aria-labelledby="flow-t">
+          <title id="flow-t">consultar_rag flow: the question is rewritten with the session’s latest messages so it stands on its own, turned into an embedding, and the 5 most similar chunks are looked up in the index. gpt-4o-mini answers with those chunks, the most similar long-term memories and the history, and the question and the answer are saved to the session history.</title>
+          <g class="dag__edges">
+            <path d="M170 80H220"/><path d="M390 80H440"/><path d="M610 80H660"/>
+            <path d="M750 120V160H525V200"/>
+            <path d="M660 240H610"/><path d="M440 240H390"/>
+            <path d="M305 200V120"/>
+          </g>
+          <g class="dag__nodes">
+            <rect x="20" y="40" width="150" height="80" rx="10"/><text x="40" y="75">Question</text><text class="sub" x="40" y="100">and its session</text>
+            <rect x="220" y="40" width="170" height="80" rx="10" class="is-hot"/><text x="240" y="75" class="is-hot">Rewrite</text><text class="sub is-hot" x="240" y="100">last 6 messages</text>
+            <rect x="440" y="40" width="170" height="80" rx="10"/><text x="460" y="75">Embedding</text><text class="sub" x="460" y="100">1536 dimensions</text>
+            <rect x="660" y="40" width="180" height="80" rx="10"/><text x="680" y="75">Index</text><text class="sub" x="680" y="100">5 chunks</text>
+            <rect x="220" y="200" width="170" height="80" rx="10"/><text x="240" y="235">History</text><text class="sub" x="240" y="260">SQLite, per session</text>
+            <rect x="440" y="200" width="170" height="80" rx="10"/><text x="460" y="235">gpt-4o-mini</text><text class="sub" x="460" y="260">answers and cites</text>
+            <rect x="660" y="200" width="180" height="80" rx="10"/><text x="680" y="235">Memories</text><text class="sub" x="680" y="260">3, from 0.35</text>
+          </g>
+        </svg>
+      </figure>
+      <dl class="case__facts">
+        <div><dt>History</dt><dd>The session’s last 10 messages.</dd></div>
+        <div><dt>Memories</dt><dd>Searched by meaning, not by words.</dd></div>
+        <div><dt>Sources</dt><dd>Book and page on every chunk.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="indice" aria-labelledby="index-h">
+      <h2 id="index-h">An index in a single file</h2>
+      <p class="lead">SQLite stores the vectors and numpy computes the similarity.</p>
+      <figure class="case__well">
+        <svg class="dag" viewBox="0 20 860 250" role="img" aria-labelledby="index-t">
+          <title id="index-t">Two ways to fill the local index. indexar.py reads PDF, TXT or MD, computes a SHA-256 fingerprint and skips files that have not changed, splits the text into 1000-character chunks with 200 of overlap, computes the embeddings in batches of 100 and saves them in indice_local.db. migrar_pinecone.py copies the vectors from a Pinecone index without computing them again.</title>
+          <text class="sub" x="20" y="45">indexar.py</text>
+          <text class="sub" x="20" y="175">migrar_pinecone.py</text>
+          <g class="dag__edges">
+            <path d="M170 95H210"/><path d="M360 95H400"/><path d="M550 95H590"/>
+            <path d="M170 225H210"/><path d="M360 225H690V130"/>
+          </g>
+          <g class="dag__nodes">
+            <rect x="20" y="60" width="150" height="70" rx="10"/><text x="38" y="90">Files</text><text class="sub" x="38" y="113">PDF, TXT, MD</text>
+            <rect x="210" y="60" width="150" height="70" rx="10"/><text x="228" y="90">Fingerprint</text><text class="sub" x="228" y="113">SHA-256</text>
+            <rect x="400" y="60" width="150" height="70" rx="10"/><text x="418" y="90">Chunk</text><text class="sub" x="418" y="113">1000, overlap 200</text>
+            <rect x="590" y="60" width="200" height="70" rx="10" class="is-hot"/><text x="608" y="90" class="is-hot">indice_local.db</text><text class="sub is-hot" x="608" y="113">SQLite and numpy</text>
+            <rect x="20" y="190" width="150" height="70" rx="10"/><text x="38" y="220">Pinecone</text><text class="sub" x="38" y="243">serverless</text>
+            <rect x="210" y="190" width="150" height="70" rx="10"/><text x="228" y="220">Copy</text><text class="sub" x="228" y="243">no recompute</text>
+          </g>
+        </svg>
+      </figure>
+      <dl class="case__facts">
+        <div><dt>Incremental</dt><dd>An unchanged file is not reindexed.</dd></div>
+        <div><dt>Model</dt><dd>It warns if two embedding models get mixed.</dd></div>
+        <div><dt>Pinecone</dt><dd>Still available as an option.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="rendimiento" aria-labelledby="perf-h">
+      <h2 id="perf-h">Time grows in a straight line</h2>
+      <p class="lead">Median time per query by the number of chunks in the index.</p>
+      <figure class="chart">
+        <div class="chart__well">
+          <p class="chart__readout" aria-hidden="true" data-readout></p>
+          <svg class="chart__svg" viewBox="0 0 860 296" role="img" aria-labelledby="perf-t" data-bench data-pts='[[5000,2.4,44],[10000,4.4,87],[20000,6.5,175],[40000,12.8,350],[80000,24.2,700]]'>
+            <title id="perf-t">Median query time on the local index: 2.4 ms with 5000 chunks, 4.4 with 10,000, 6.5 with 20,000, 12.8 with 40,000 and 24.2 with 80,000. Each time the chunks double, the time almost doubles.</title>
+            <line class="chart__grid" x1="56" x2="808" y1="264" y2="264"/><text class="chart__tick" x="48" y="268" text-anchor="end">0</text>
+            <line class="chart__grid" x1="56" x2="808" y1="184" y2="184"/><text class="chart__tick" x="48" y="188" text-anchor="end">10</text>
+            <line class="chart__grid" x1="56" x2="808" y1="104" y2="104"/><text class="chart__tick" x="48" y="108" text-anchor="end">20</text>
+            <line class="chart__grid" x1="56" x2="808" y1="24" y2="24"/><text class="chart__tick" x="48" y="28" text-anchor="end">30 ms</text>
+            <text class="chart__tick" x="100" y="284" text-anchor="middle">5000</text><text class="chart__tick" x="260" y="284" text-anchor="middle">10,000</text>
+            <text class="chart__tick" x="420" y="284" text-anchor="middle">20,000</text><text class="chart__tick" x="580" y="284" text-anchor="middle">40,000</text>
+            <text class="chart__tick" x="740" y="284" text-anchor="middle">80,000 chunks</text>
+            <path class="chart__line" d="M100 244.8 L260 228.8 L420 212.0 L580 161.6 L740 70.4"/>
+            <circle class="chart__pt" cx="100" cy="244.8" r="4"/><circle class="chart__pt" cx="260" cy="228.8" r="4"/>
+            <circle class="chart__pt is-hot" cx="420" cy="212.0" r="5"/><circle class="chart__pt" cx="580" cy="161.6" r="4"/>
+            <circle class="chart__pt" cx="740" cy="70.4" r="4"/>
+            <text class="chart__note is-hot" x="420" y="194" text-anchor="middle">6.5 ms, 175 MB</text>
+            <text class="chart__note" x="728" y="66" text-anchor="end">24.2 ms, 700 MB</text>
+            <line class="chart__cross" x1="0" x2="0" y1="24" y2="264" data-cross/>
+            <circle class="chart__dot" r="5" cx="0" cy="0" data-dot/>
+            <rect class="chart__hit" x="56" y="24" width="752" height="240" data-hit/>
+          </svg>
+        </div>
+        <figcaption>Measured with bench_indice.py, on random vectors. In vermilion, 20,000 chunks.</figcaption>
+      </figure>
+      <details class="data">
+        <summary>Show the data</summary>
+        <table>
+          <caption>Index size and time per query, by number of chunks</caption>
+          <thead><tr><th scope="col" class="r">Chunks</th><th scope="col" class="r">File</th><th scope="col" class="r">First</th><th scope="col" class="r">Median</th><th scope="col" class="r">p95</th></tr></thead>
+          <tbody>
+            <tr><td class="r">5000</td><td class="r">44 MB</td><td class="r">75 ms</td><td class="r">2.4 ms</td><td class="r">3.3 ms</td></tr>
+            <tr><td class="r">10,000</td><td class="r">87 MB</td><td class="r">148 ms</td><td class="r">4.4 ms</td><td class="r">4.9 ms</td></tr>
+            <tr><td class="r">20,000</td><td class="r">175 MB</td><td class="r">318 ms</td><td class="r">6.5 ms</td><td class="r">7.7 ms</td></tr>
+            <tr><td class="r">40,000</td><td class="r">350 MB</td><td class="r">629 ms</td><td class="r">12.8 ms</td><td class="r">13.9 ms</td></tr>
+            <tr><td class="r">80,000</td><td class="r">700 MB</td><td class="r">1261 ms</td><td class="r">24.2 ms</td><td class="r">25.1 ms</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="project-block" id="herramientas" aria-labelledby="tools-h">
+      <h2 id="tools-h">Twelve tools for the model</h2>
+      <p class="lead">They connect over stdio or HTTP.</p>
+      <div class="rules rules--3">
+        <div class="plate">
+          <span class="plate__name">Documents</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Document tools">
+            <span role="row" class="is-hot"><span role="cell">consultar_rag</span></span>
+            <span role="row"><span role="cell">buscar_documentos</span></span>
+            <span role="row"><span role="cell">indexar_documentos</span></span>
+            <span role="row"><span role="cell">listar_fuentes</span></span>
+            <span role="row"><span role="cell">estado_indice</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">Memories</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Long-term memory tools">
+            <span role="row"><span role="cell">guardar_memoria</span></span>
+            <span role="row"><span role="cell">buscar_memoria</span></span>
+            <span role="row"><span role="cell">listar_memorias</span></span>
+            <span role="row"><span role="cell">borrar_memoria</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">History</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Conversation history tools">
+            <span role="row"><span role="cell">ver_historial</span></span>
+            <span role="row"><span role="cell">listar_sesiones</span></span>
+            <span role="row"><span role="cell">borrar_historial</span></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-block" id="pruebas" aria-labelledby="test-h">
+      <h2 id="test-h">Tested with no keys or network</h2>
+      <p class="lead">It fakes OpenAI and Pinecone and uses a real MCP client.</p>
+      <figure class="case__well">
+        <div class="plate plate--log">
+          <span class="plate__name">python test_local.py</span>
+          <span class="log"><span class="ok">ok</span>Indexación incremental</span>
+          <span class="log"><span class="ok">ok</span>Filtro por fuente</span>
+          <span class="log"><span class="ok">ok</span>Pregunta de seguimiento</span>
+          <span class="log"><span class="ok">ok</span>Mezcla de modelos bloqueada</span>
+          <span class="log"><span class="ok">ok</span>Migración desde Pinecone</span>
+          <span class="log is-hot"><span class="ok">ok</span>Todas las pruebas pasaron</span>
+        </div>
+      </figure>
+    </section>
+
+    <footer class="foot">
+      <a class="link" href="https://github.com/jonstanton11/rag-mcp">Code on GitHub</a>
+      <a class="link" href="../index.html#proyectos">Back to projects</a>
+      <a class="link" href="#main">Back to top</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('[data-bench]').forEach((svg) => {
+  const well = svg.closest('.chart__well'); well.scrollLeft = 0;
+  const pts = JSON.parse(svg.dataset.pts);
+  const cross = svg.querySelector('[data-cross]'), dot = svg.querySelector('[data-dot]'), out = svg.parentNode.querySelector('[data-readout]');
+  const n = new Intl.NumberFormat('en-GB'), ms = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const hit = svg.querySelector('[data-hit]');
+  hit.addEventListener('pointermove', (ev) => {
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const i = Math.min(pts.length - 1, Math.max(0, Math.round((p.x - 100) / 160)));
+    const [frag, v, mb] = pts[i], x = 100 + i * 160, y = 264 - 8 * v;
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+    svg.classList.add('is-hover'); out.textContent = `${n.format(frag)} chunks: ${ms.format(v)} ms, ${mb} MB`;
+  });
+  hit.addEventListener('pointerleave', () => { svg.classList.remove('is-hover'); out.textContent = ''; });
+});
+</script>
+</body>
+</html>
