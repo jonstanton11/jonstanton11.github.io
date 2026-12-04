@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>exist2025-memes: sexism in memes, from image and text</title>
+<meta name="description" content="Multimodal sexism classification of EXIST 2025 memes (tasks 2.1, 2.2 and 2.3) with a frozen Qwen3.5-4B, a learned [CLS] token and three MLPs in PyTorch.">
+<link rel="alternate" hreflang="es" href="https://jonstanton11.github.io/proyectos/exist2025-memes.html">
+<link rel="alternate" hreflang="en" href="https://jonstanton11.github.io/en/proyectos/exist2025-memes.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- Sources: Kaggle notebook xdim11/notebook2e48aaebf4 (local copy at 03_RNN+PLN/Dataton/notebook2e48aaebf4.ipynb, saved outputs):
+     memes and votes in cells 5 and 6; splits in 8; Qwen features in 11 and 13; architecture in 15;
+     loss per epoch in 17; thresholds in 21; audit in 23; text-only baseline in 25; PyEvALL ICM in 26;
+     six test JSON files in 30. Repo jonstanton11/exist2025-memes (exist2025_memes.ipynb); its comprobar_sin_gpu.py reproduces
+     the counts, splits and text-only baseline (67.28%, 0.641) on the local dataset. The EXIST 2025 memes are not published here. -->
+
+<div class="container layout">
+  <aside class="ficha" aria-label="Profile">
+    <div class="ficha__id">
+      <p class="ficha__name">Jon Stanton Isasi</p>
+      <p class="ficha__role">Data engineering</p>
+    </div>
+    <p class="ficha__bio">I build pipelines that train, measure and serve models.</p>
+    <div class="ficha__tools">
+      <p class="ficha__label">In this project</p>
+      <ul class="tags">
+        <li>pytorch</li><li>transformers</li><li>scikit-learn</li><li>pandas</li><li>scipy</li><li>pyevall</li><li>kaggle</li>
+      </ul>
+    </div>
+    <div class="ficha__actions">
+      <a class="btn btn--primary" href="https://github.com/jonstanton11/exist2025-memes">View on GitHub</a>
+    </div>
+    <nav class="ficha__nav" aria-label="Sections">
+      <a href="../index.html#proyectos">All projects</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#resultados">Results</a>
+      <a href="#epocas">Epochs</a>
+      <a href="#tareas">Tasks</a>
+      <a href="../../proyectos/exist2025-memes.html" lang="es" hreflang="es">Castellano</a>
+    </nav>
+  </aside>
+
+  <main id="main" class="main">
+    <header class="project-head">
+      <h1>Sexism in memes, from image and text</h1>
+      <p class="lead">Classifies each meme at three levels, in Spanish and English.</p>
+      <div class="project-head__actions">
+        <a class="btn btn--primary" href="https://github.com/jonstanton11/exist2025-memes">View the code</a>
+        <a class="btn btn--quiet" href="#resultados">See the results</a>
+      </div>
+    </header>
+
+    <section class="summary" aria-labelledby="sum-h">
+      <h2 id="sum-h" class="visually-hidden">Summary</h2>
+      <dl class="stats stats--text">
+        <div><dt>Challenge</dt><dd>Six annotators per meme, who don’t always agree.</dd></div>
+        <div><dt>Solution</dt><dd>A frozen Qwen3.5-4B and three custom MLPs.</dd></div>
+        <div><dt>Result</dt><dd>71.98% accuracy, against 67.28% from text alone.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="pipeline" aria-labelledby="pipe-h">
+      <h2 id="pipe-h">The audit set tunes nothing</h2>
+      <p class="lead">Thresholds and calibration come from another split, grouped by text.</p>
+      <figure class="case__well">
+        <svg class="dag" viewBox="0 20 860 250" role="img" aria-labelledby="pipe-t">
+          <title id="pipe-t">Pipeline: the 4,044 EXIST 2025 training memes go through a frozen Qwen3.5-4B, which gives four 2,560-dimension vectors and a YES or NO pre-classification. A learned [CLS] token summarises them with attention and joins 98 text features. Three MLPs answer tasks 2.1, 2.2 and 2.3. The memes are split into training (2,888), calibration (578), which sets thresholds and probabilities, and audit (578), measured only once. The official test set of 1,053 memes produces six JSON files.</title>
+          <g class="dag__edges">
+            <path d="M180 95H220"/><path d="M380 95H420"/><path d="M580 95H620"/>
+            <path d="M720 130V160H100V190"/>
+            <path d="M180 225H220"/><path d="M380 225H420"/><path d="M580 225H620"/>
+          </g>
+          <g class="dag__nodes">
+            <rect x="20" y="60" width="160" height="70" rx="10"/><text x="38" y="90">EXIST 2025</text><text class="sub" x="38" y="113">4,044 memes</text>
+            <rect x="220" y="60" width="160" height="70" rx="10"/><text x="238" y="90">Qwen3.5-4B</text><text class="sub" x="238" y="113">frozen</text>
+            <rect x="420" y="60" width="160" height="70" rx="10"/><text x="438" y="90">Token [CLS]</text><text class="sub" x="438" y="113">attention + text</text>
+            <rect x="620" y="60" width="200" height="70" rx="10"/><text x="638" y="90">Three MLPs</text><text class="sub" x="638" y="113">2.1, 2.2 and 2.3</text>
+            <rect x="20" y="190" width="160" height="70" rx="10"/><text x="38" y="220">Training</text><text class="sub" x="38" y="243">2,888 memes</text>
+            <rect x="220" y="190" width="160" height="70" rx="10"/><text x="238" y="220">Calibration</text><text class="sub" x="238" y="243">sets thresholds</text>
+            <rect x="420" y="190" width="160" height="70" rx="10" class="is-hot"/><text x="438" y="220" class="is-hot">Audit</text><text class="sub is-hot" x="438" y="243">measured once</text>
+            <rect x="620" y="190" width="200" height="70" rx="10"/><text x="638" y="220">Official test</text><text class="sub" x="638" y="243">1,053, six JSON</text>
+          </g>
+        </svg>
+      </figure>
+      <dl class="case__facts">
+        <div><dt>No OCR</dt><dd>The image and the JSON’s <code>text</code> field.</dd></div>
+        <div><dt>Votes, not majority</dt><dd>It learns from all six votes.</dd></div>
+        <div><dt>Cascade</dt><dd>If 2.1 says NO, it stops.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="resultados" aria-labelledby="res-h">
+      <h2 id="res-h">Above the text-only baseline</h2>
+      <p class="lead">Task 2.1, on 489 audit memes.</p>
+      <figure class="chart">
+        <ul class="bars bars--from50 bars--to75">
+          <li style="--v: 67.28"><span class="bars__name">Text only, logistic</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">67.28%</span></li>
+          <li style="--v: 71.98" class="is-hot"><span class="bars__name">Qwen and three MLPs</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">71.98%</span></li>
+          <li style="--v: 71.84"><span class="bars__name">Qwen, Spanish memes</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">71.84%</span></li>
+          <li style="--v: 72.13"><span class="bars__name">Qwen, English memes</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">72.13%</span></li>
+        </ul>
+        <p class="bars__legend">Accuracy, on a 50 to 75% scale.</p>
+      </figure>
+      <details class="data">
+        <summary>See every metric</summary>
+        <table>
+          <caption>Task 2.1, 197 NO memes and 292 YES</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">F1 macro</th></tr></thead>
+          <tbody>
+            <tr><td>Text only, logistic regression</td><td class="r">67.28%</td><td class="r">0.641</td></tr>
+            <tr><td>Qwen3.5-4B and three MLPs</td><td class="r">71.98%</td><td class="r">0.674</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="project-block" id="epocas" aria-labelledby="ep-h">
+      <h2 id="ep-h">The best comes at the second epoch</h2>
+      <p class="lead">Calibration loss. It stops after seven epochs without improving.</p>
+      <figure class="chart">
+        <div class="chart__well">
+          <p class="chart__readout" aria-hidden="true" data-readout></p>
+          <svg class="chart__svg" viewBox="0 0 860 296" role="img" aria-labelledby="ep-t" data-loss data-pts='[1.6457,1.5983,1.6059,1.6163,1.6486,1.6431,1.6705,1.6899,1.7025]'>
+            <title id="ep-t">Multi-task loss on the calibration split per epoch: 1.646 at the first, 1.598 at the second, the lowest, then it rises to 1.703 at the ninth, where training stops. The final model is retrained on every meme for two epochs.</title>
+            <line class="chart__grid" x1="56" x2="808" y1="264" y2="264"/><text class="chart__tick" x="48" y="268" text-anchor="end">1.55</text>
+            <line class="chart__grid" x1="56" x2="808" y1="204" y2="204"/><text class="chart__tick" x="48" y="208" text-anchor="end">1.60</text>
+            <line class="chart__grid" x1="56" x2="808" y1="144" y2="144"/><text class="chart__tick" x="48" y="148" text-anchor="end">1.65</text>
+            <line class="chart__grid" x1="56" x2="808" y1="84" y2="84"/><text class="chart__tick" x="48" y="88" text-anchor="end">1.70</text>
+            <line class="chart__grid" x1="56" x2="808" y1="24" y2="24"/><text class="chart__tick" x="48" y="28" text-anchor="end">1.75</text>
+            <text class="chart__tick" x="80" y="284" text-anchor="middle">1</text><text class="chart__tick" x="167.5" y="284" text-anchor="middle">2</text>
+            <text class="chart__tick" x="255" y="284" text-anchor="middle">3</text><text class="chart__tick" x="342.5" y="284" text-anchor="middle">4</text>
+            <text class="chart__tick" x="430" y="284" text-anchor="middle">5</text><text class="chart__tick" x="517.5" y="284" text-anchor="middle">6</text>
+            <text class="chart__tick" x="605" y="284" text-anchor="middle">7</text><text class="chart__tick" x="692.5" y="284" text-anchor="middle">8</text>
+            <text class="chart__tick" x="780" y="284" text-anchor="middle">epoch 9</text>
+            <path class="chart__line" d="M80 149.2 L167.5 206.0 L255 196.9 L342.5 184.4 L430 145.7 L517.5 152.3 L605 119.4 L692.5 96.1 L780 81.0"/>
+            <circle class="chart__pt" cx="80" cy="149.2" r="4"/><circle class="chart__pt is-hot" cx="167.5" cy="206.0" r="5"/>
+            <circle class="chart__pt" cx="255" cy="196.9" r="4"/><circle class="chart__pt" cx="342.5" cy="184.4" r="4"/>
+            <circle class="chart__pt" cx="430" cy="145.7" r="4"/><circle class="chart__pt" cx="517.5" cy="152.3" r="4"/>
+            <circle class="chart__pt" cx="605" cy="119.4" r="4"/><circle class="chart__pt" cx="692.5" cy="96.1" r="4"/>
+            <circle class="chart__pt" cx="780" cy="81.0" r="4"/>
+            <text class="chart__note is-hot" x="167.5" y="232" text-anchor="middle">1.598, the lowest</text>
+            <line class="chart__cross" x1="0" x2="0" y1="24" y2="264" data-cross/>
+            <circle class="chart__dot" r="5" cx="0" cy="0" data-dot/>
+            <rect class="chart__hit" x="56" y="24" width="752" height="240" data-hit/>
+          </svg>
+        </div>
+        <figcaption>The final model is retrained for two epochs on all 4,044 memes.</figcaption>
+      </figure>
+      <details class="data">
+        <summary>See the data</summary>
+        <table>
+          <caption>Loss on the 578 calibration memes</caption>
+          <thead><tr><th scope="col">Epoch</th><th scope="col" class="r">Loss</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="r">1.6457</td></tr>
+            <tr><td>2</td><td class="r">1.5983</td></tr>
+            <tr><td>3</td><td class="r">1.6059</td></tr>
+            <tr><td>4</td><td class="r">1.6163</td></tr>
+            <tr><td>5</td><td class="r">1.6486</td></tr>
+            <tr><td>6</td><td class="r">1.6431</td></tr>
+            <tr><td>7</td><td class="r">1.6705</td></tr>
+            <tr><td>8</td><td class="r">1.6899</td></tr>
+            <tr><td>9</td><td class="r">1.7025</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="project-block" id="tareas" aria-labelledby="tasks-h">
+      <h2 id="tasks-h">The finer the question, the weaker it gets</h2>
+      <p class="lead">Audit of the three tasks, with the official PyEvALL ICM.</p>
+      <div class="rules rules--3">
+        <div class="plate">
+          <span class="plate__name">2.1, is it sexist?</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Audit metrics for task 2.1">
+            <span role="row" class="is-hot"><span role="cell">F1 macro</span><span role="cell" class="r">0.674</span></span>
+            <span role="row"><span role="cell">ICM-Norm hard</span><span role="cell" class="r">0.529</span></span>
+            <span role="row"><span role="cell">ICM-Norm soft</span><span role="cell" class="r">0.468</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">2.2, direct or judgemental?</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Audit metrics for task 2.2">
+            <span role="row"><span role="cell">F1 macro</span><span role="cell" class="r">0.429</span></span>
+            <span role="row"><span role="cell">ICM-Norm hard</span><span role="cell" class="r">0.276</span></span>
+            <span role="row"><span role="cell">ICM-Norm soft</span><span role="cell" class="r">0.402</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">2.3, what kind?</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Audit metrics for task 2.3">
+            <span role="row"><span role="cell">F1 macro</span><span role="cell" class="r">0.462</span></span>
+            <span role="row"><span role="cell">ICM-Norm hard</span><span role="cell" class="r">0.213</span></span>
+            <span role="row"><span role="cell">ICM-Norm soft</span><span role="cell" class="r">0.262</span></span>
+          </span>
+        </div>
+      </div>
+      <details class="data">
+        <summary>See the raw ICM</summary>
+        <table>
+          <caption>Audit ICM, hard and soft outputs</caption>
+          <thead><tr><th scope="col">Output</th><th scope="col" class="r">Memes</th><th scope="col" class="r">ICM</th><th scope="col" class="r">ICM-Norm</th></tr></thead>
+          <tbody>
+            <tr><td>2.1 hard</td><td class="r">489</td><td class="r">0.057</td><td class="r">0.529</td></tr>
+            <tr><td>2.1 soft</td><td class="r">578</td><td class="r">−0.204</td><td class="r">0.468</td></tr>
+            <tr><td>2.2 hard</td><td class="r">493</td><td class="r">−0.617</td><td class="r">0.276</td></tr>
+            <tr><td>2.2 soft</td><td class="r">578</td><td class="r">−0.942</td><td class="r">0.402</td></tr>
+            <tr><td>2.3 hard</td><td class="r">578</td><td class="r">−1.436</td><td class="r">0.213</td></tr>
+            <tr><td>2.3 soft</td><td class="r">578</td><td class="r">−4.496</td><td class="r">0.262</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <footer class="foot">
+      <a class="link" href="https://github.com/jonstanton11/exist2025-memes">Code on GitHub</a>
+      <a class="link" href="../index.html#proyectos">Back to projects</a>
+      <a class="link" href="#main">Back to top</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('[data-loss]').forEach((svg) => {
+  const pts = JSON.parse(svg.dataset.pts);
+  const cross = svg.querySelector('[data-cross]'), dot = svg.querySelector('[data-dot]'), out = svg.parentNode.querySelector('[data-readout]');
+  const f = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  const hit = svg.querySelector('[data-hit]');
+  hit.addEventListener('pointermove', (ev) => {
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const i = Math.min(pts.length - 1, Math.max(0, Math.round((p.x - 80) / 87.5)));
+    const x = 80 + i * 87.5, y = 264 - 1200 * (pts[i] - 1.55);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+    svg.classList.add('is-hover'); out.textContent = `Epoch ${i + 1}: loss ${f.format(pts[i])}`;
+  });
+  hit.addEventListener('pointerleave', () => { svg.classList.remove('is-hover'); out.textContent = ''; });
+});
+</script>
+</body>
+</html>
