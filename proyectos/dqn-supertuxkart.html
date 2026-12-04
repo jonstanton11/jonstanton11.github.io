@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dqn-supertuxkart: un kart que aprende a correr</title>
+<meta name="description" content="Un agente DQN en PyTorch que aprende a correr en SuperTuxKart: vídeo, curva de entrenamiento y resultados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<div class="container layout">
+  <aside class="ficha" aria-label="Perfil">
+    <div class="ficha__id">
+      <p class="ficha__name">Jon Stanton Isasi</p>
+      <p class="ficha__role">Ingeniería de datos</p>
+    </div>
+    <p class="ficha__bio">Construyo pipelines de datos, de la fuente al panel, con tests.</p>
+    <div class="ficha__tools">
+      <p class="ficha__label">En este proyecto</p>
+      <ul class="tags">
+        <li>python</li><li>pytorch</li><li>gymnasium</li><li>pystk2</li>
+      </ul>
+    </div>
+    <div class="ficha__actions">
+      <a class="btn btn--primary" href="https://github.com/jonstanton11/DQN_supertuxkart">Ver en GitHub</a>
+    </div>
+    <nav class="ficha__nav" aria-label="Secciones">
+      <a href="../index.html#proyectos">Todos los proyectos</a>
+      <a href="#carrera">Carrera</a>
+      <a href="#curva">Entrenamiento</a>
+      <a href="#resultados">Resultados</a>
+    </nav>
+  </aside>
+
+  <main id="main" class="main">
+    <header class="project-head">
+      <h1>Un kart que aprende a correr solo</h1>
+      <p class="lead">Un agente DQN en PyTorch que compite en SuperTuxKart.</p>
+      <div class="project-head__actions">
+        <a class="btn btn--primary" href="https://github.com/jonstanton11/DQN_supertuxkart">Ver el código</a>
+        <a class="btn btn--quiet" href="#carrera">Ver la carrera</a>
+      </div>
+    </header>
+
+    <section class="summary" aria-labelledby="sum-h">
+      <h2 id="sum-h" class="visually-hidden">Resumen</h2>
+      <dl class="stats stats--text">
+        <div><dt>Reto</dt><dd>1120 combinaciones de mandos para un solo kart.</dd></div>
+        <div><dt>Solución</dt><dd>DQN con replay, 10 acciones y recompensa propia.</dd></div>
+        <div><dt>Resultado</dt><dd>18 de 18 carreras de prueba terminadas.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="carrera" aria-labelledby="race-h">
+      <h2 id="race-h">Una vuelta en lighthouse</h2>
+      <figure class="media">
+        <div class="media__well">
+          <video controls preload="none" playsinline width="1280" height="720" poster="../assets/img/dqn-lighthouse-poster.jpg">
+            <source src="../assets/video/dqn-lighthouse.mp4" type="video/mp4">
+            <a class="link" href="../assets/video/dqn-lighthouse.mp4">Descargar el vídeo de la carrera</a>
+          </video>
+        </div>
+        <figcaption>Modelo supertuxkart4 contra dos karts del juego. El del agente lleva la etiqueta DQN. Un minuto, sin sonido.</figcaption>
+      </figure>
+    </section>
+
+    <section class="project-block" id="curva" aria-labelledby="curve-h">
+      <h2 id="curve-h">Diez mil carreras de práctica</h2>
+      <p class="lead">Recompensa media de cada 100 episodios. Las líneas marcan cuándo se añadieron pistas.</p>
+      <figure class="chart">
+        <div class="chart__well">
+          <p class="chart__readout" aria-hidden="true" data-readout></p>
+          <svg class="chart__svg" viewBox="0 0 860 296" role="img" aria-labelledby="curve-t" data-curve data-pts='[[99,-28.6],[149,34.6],[199,82.5],[249,88.8],[299,83.3],[349,79.9],[399,91.8],[449,93.9],[499,94.5],[549,99.8],[599,99.2],[649,96.6],[699,98.6],[749,98.5],[799,105.4],[849,115.6],[899,111.3],[949,98.7],[999,102.6],[1049,107.4],[1099,101.5],[1149,103.6],[1199,109.8],[1249,115.5],[1299,117.4],[1349,119.9],[1399,106.7],[1449,101.7],[1499,111.3],[1549,115.1],[1599,116.6],[1649,113.0],[1699,112.6],[1749,112.4],[1799,112.7],[1849,114.7],[1899,114.4],[1949,112.1],[1999,110.1],[2049,111.0],[2099,114.7],[2149,113.5],[2199,111.4],[2249,110.7],[2299,108.6],[2349,113.5],[2399,114.8],[2449,114.4],[2499,115.2],[2549,111.3],[2599,109.9],[2649,109.0],[2699,107.7],[2749,109.7],[2799,111.9],[2849,114.7],[2899,115.9],[2949,111.9],[2999,116.4],[3049,121.5],[3099,119.9],[3149,119.5],[3199,114.3],[3249,112.0],[3299,115.3],[3349,110.8],[3399,108.7],[3449,114.2],[3499,113.7],[3549,112.7],[3599,115.2],[3649,110.3],[3699,106.3],[3749,109.2],[3799,111.9],[3849,116.2],[3899,116.3],[3949,110.3],[3999,112.5],[4049,116.4],[4099,112.2],[4149,109.8],[4199,107.4],[4249,111.5],[4299,116.8],[4349,116.3],[4399,115.8],[4449,112.4],[4499,112.8],[4549,116.1],[4599,112.5],[4649,113.5],[4699,114.5],[4749,112.5],[4799,116.7],[4849,116.5],[4899,113.2],[4949,116.7],[4999,119.0],[5049,115.8],[5099,114.3],[5149,110.6],[5199,112.4],[5249,115.7],[5299,109.5],[5349,107.7],[5399,115.1],[5449,119.9],[5499,112.4],[5549,103.8],[5599,109.1],[5649,115.6],[5699,111.1],[5749,111.1],[5799,116.2],[5849,113.9],[5899,112.3],[5949,113.8],[5999,114.2],[6049,112.9],[6099,115.4],[6149,115.2],[6199,108.5],[6249,112.6],[6299,118.0],[6349,116.2],[6399,114.8],[6449,110.2],[6499,107.6],[6549,111.4],[6599,117.8],[6649,119.2],[6699,113.6],[6749,111.9],[6799,111.9],[6849,113.3],[6899,110.8],[6949,111.5],[6999,116.1],[7049,114.6],[7099,116.5],[7149,115.0],[7199,115.7],[7249,114.2],[7299,115.9],[7349,118.0],[7399,110.7],[7449,103.8],[7499,106.2],[7549,114.6],[7599,114.7],[7649,113.6],[7699,113.0],[7749,115.7],[7799,112.6],[7849,107.5],[7899,115.0],[7949,115.5],[7999,112.6],[8049,114.0],[8099,111.8],[8149,111.8],[8199,114.6],[8249,113.5],[8299,109.7],[8349,104.6],[8399,110.4],[8449,114.6],[8499,114.1],[8549,114.1],[8599,108.3],[8649,108.9],[8699,110.4],[8749,116.3],[8799,124.4],[8849,122.2],[8899,119.0],[8949,121.1],[8999,121.1],[9049,125.1],[9099,119.6],[9149,109.5],[9199,114.6],[9249,121.0],[9299,120.6],[9349,125.9],[9399,129.3],[9449,123.3],[9499,125.9],[9549,127.0],[9599,112.2],[9649,108.8],[9699,119.6],[9749,120.7],[9799,116.4],[9849,115.3],[9899,73.5],[9949,15.7],[9999,39.7],[10049,93.8],[10099,109.5],[10149,117.7],[10199,114.9]]'>
+            <title id="curve-t">Recompensa media móvil de 100 episodios durante 10235 episodios. Sube de -29 a unos 90 en los primeros 250, se mantiene entre 100 y 120 con 6 pistas, y llega a 131 con todas las pistas. El tramo final usa otra recompensa.</title>
+            <line class="chart__grid" x1="56" x2="784" y1="264.0" y2="264.0"/><text class="chart__tick" x="48" y="268.0" text-anchor="end">-40</text>
+            <line class="chart__grid" x1="56" x2="784" y1="210.7" y2="210.7"/><text class="chart__tick" x="48" y="214.7" text-anchor="end">0</text>
+            <line class="chart__grid" x1="56" x2="784" y1="157.3" y2="157.3"/><text class="chart__tick" x="48" y="161.3" text-anchor="end">40</text>
+            <line class="chart__grid" x1="56" x2="784" y1="104.0" y2="104.0"/><text class="chart__tick" x="48" y="108.0" text-anchor="end">80</text>
+            <line class="chart__grid" x1="56" x2="784" y1="50.7" y2="50.7"/><text class="chart__tick" x="48" y="54.7" text-anchor="end">120</text>
+            <text class="chart__tick" x="56.0" y="284" text-anchor="middle">0</text>
+            <text class="chart__tick" x="198.3" y="284" text-anchor="middle">2000</text>
+            <text class="chart__tick" x="340.5" y="284" text-anchor="middle">4000</text>
+            <text class="chart__tick" x="482.8" y="284" text-anchor="middle">6000</text>
+            <text class="chart__tick" x="625.0" y="284" text-anchor="middle">8000</text>
+            <text class="chart__tick" x="767.3" y="284" text-anchor="middle">10000</text>
+            <line class="chart__phase" x1="74.9" x2="74.9" y1="24" y2="264"/><text class="chart__note" x="80.9" y="36" text-anchor="start">6 pistas</text>
+            <line class="chart__phase" x1="669.1" x2="669.1" y1="24" y2="264"/><text class="chart__note" x="663.1" y="36" text-anchor="end">todas</text>
+            <line class="chart__phase" x1="736.2" x2="736.2" y1="24" y2="264"/><text class="chart__note" x="742.2" y="36" text-anchor="start">con objetos</text>
+            <path class="chart__line" d="M63.0 248.8 L66.6 164.5 L70.2 100.7 L73.7 92.3 L77.3 99.6 L80.8 104.1 L84.4 88.3 L87.9 85.5 L91.5 84.7 L95.0 77.6 L98.6 78.4 L102.2 81.9 L105.7 79.2 L109.3 79.3 L112.8 70.1 L116.4 56.5 L119.9 62.3 L123.5 79.1 L127.1 73.9 L130.6 67.5 L134.2 75.3 L137.7 72.5 L141.3 64.3 L144.8 56.7 L148.4 54.1 L152.0 50.8 L155.5 68.4 L159.1 75.1 L162.6 62.3 L166.2 57.2 L169.7 55.2 L173.3 60.0 L176.8 60.5 L180.4 60.8 L184.0 60.4 L187.5 57.7 L191.1 58.1 L194.6 61.2 L198.2 63.9 L201.7 62.7 L205.3 57.7 L208.9 59.3 L212.4 62.1 L216.0 63.1 L219.5 65.9 L223.1 59.3 L226.6 57.6 L230.2 58.1 L233.8 57.1 L237.3 62.3 L240.9 64.1 L244.4 65.3 L248.0 67.1 L251.5 64.4 L255.1 61.5 L258.6 57.7 L262.2 56.1 L265.8 61.5 L269.3 55.5 L272.9 48.7 L276.4 50.8 L280.0 51.3 L283.5 58.3 L287.1 61.3 L290.7 56.9 L294.2 62.9 L297.8 65.7 L301.3 58.4 L304.9 59.1 L308.4 60.4 L312.0 57.1 L315.5 63.6 L319.1 68.9 L322.7 65.1 L326.2 61.5 L329.8 55.7 L333.3 55.6 L336.9 63.6 L340.4 60.7 L344.0 55.5 L347.6 61.1 L351.1 64.3 L354.7 67.5 L358.2 62.0 L361.8 54.9 L365.3 55.6 L368.9 56.3 L372.5 60.8 L376.0 60.3 L379.6 55.9 L383.1 60.7 L386.7 59.3 L390.2 58.0 L393.8 60.7 L397.3 55.1 L400.9 55.3 L404.5 59.7 L408.0 55.1 L411.6 52.0 L415.1 56.3 L418.7 58.3 L422.2 63.2 L425.8 60.8 L429.4 56.4 L432.9 64.7 L436.5 67.1 L440.0 57.2 L443.6 50.8 L447.1 60.8 L450.7 72.3 L454.2 65.2 L457.8 56.5 L461.4 62.5 L464.9 62.5 L468.5 55.7 L472.0 58.8 L475.6 60.9 L479.1 58.9 L482.7 58.4 L486.3 60.1 L489.8 56.8 L493.4 57.1 L496.9 66.0 L500.5 60.5 L504.0 53.3 L507.6 55.7 L511.2 57.6 L514.7 63.7 L518.3 67.2 L521.8 62.1 L525.4 53.6 L528.9 51.7 L532.5 59.2 L536.0 61.5 L539.6 61.5 L543.2 59.6 L546.7 62.9 L550.3 62.0 L553.8 55.9 L557.4 57.9 L560.9 55.3 L564.5 57.3 L568.1 56.4 L571.6 58.4 L575.2 56.1 L578.7 53.3 L582.3 63.1 L585.8 72.3 L589.4 69.1 L592.9 57.9 L596.5 57.7 L600.1 59.2 L603.6 60.0 L607.2 56.4 L610.7 60.5 L614.3 67.3 L617.8 57.3 L621.4 56.7 L625.0 60.5 L628.5 58.7 L632.1 61.6 L635.6 61.6 L639.2 57.9 L642.7 59.3 L646.3 64.4 L649.9 71.2 L653.4 63.5 L657.0 57.9 L660.5 58.5 L664.1 58.5 L667.6 66.3 L671.2 65.5 L674.7 63.5 L678.3 55.6 L681.9 44.8 L685.4 47.7 L689.0 52.0 L692.5 49.2 L696.1 49.2 L699.6 43.9 L703.2 51.2 L706.8 64.7 L710.3 57.9 L713.9 49.3 L717.4 49.9 L721.0 42.8 L724.5 38.3 L728.1 46.3 L731.6 42.8 L735.2 41.3"/>
+            <path class="chart__line is-hot" d="M735.2 41.3 L738.8 61.1 L742.3 65.6 L745.9 51.2 L749.4 49.7 L753.0 55.5 L756.5 56.9 L760.1 112.7 L763.7 189.7 L767.2 157.7 L770.8 85.6 L774.3 64.7 L777.9 53.7 L781.4 57.5"/>
+            <line class="chart__cross" x1="0" x2="0" y1="24" y2="264" data-cross/>
+            <circle class="chart__dot" r="5" cx="0" cy="0" data-dot/>
+            <rect class="chart__hit" x="56" y="24" width="728" height="240" data-hit/>
+          </svg>
+        </div>
+        <figcaption>En bermellón, el modelo del vídeo. Desde el episodio 9563 la recompensa también premia los objetos.</figcaption>
+      </figure>
+      <details class="data">
+        <summary>Ver los datos por fase</summary>
+        <table>
+          <caption>Recompensa media de los últimos 50 episodios de cada fase</caption>
+          <thead><tr><th scope="col">Fase</th><th scope="col">Episodios</th><th scope="col" class="r">Media</th></tr></thead>
+          <tbody>
+            <tr><td>Acciones aleatorias</td><td>0 a 19</td><td class="r">-44</td></tr>
+            <tr><td>1 pista</td><td>0 a 265</td><td class="r">96</td></tr>
+            <tr><td>6 pistas</td><td>266 a 8619</td><td class="r">106</td></tr>
+            <tr><td>Todas las pistas</td><td>8620 a 9562</td><td class="r">114</td></tr>
+            <tr><td>Todas, con objetos</td><td>9563 a 10234</td><td class="r">98</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="project-block" aria-labelledby="loop-h">
+      <h2 id="loop-h">Cómo aprende</h2>
+      <figure class="case__well">
+        <svg class="dag" viewBox="0 40 860 236" role="img" aria-labelledby="dag-t">
+          <title id="dag-t">Diagrama del bucle de entrenamiento: SuperTuxKart, a través de pystk2-gymnasium, da un estado de 160 valores; la red Q en PyTorch elige una de 10 acciones, que vuelve al juego. Cada transición se guarda en la memoria de replay, de la que la red aprende.</title>
+          <g class="dag__edges">
+            <path d="M190 130H240"/><path d="M390 130H440"/><path d="M590 130H640"/>
+            <path d="M730 90V60H105V90"/><path d="M105 170V235H440"/><path d="M515 205V170"/>
+          </g>
+          <g class="dag__nodes">
+            <rect x="20" y="90" width="170" height="80" rx="10"/><text x="40" y="125">SuperTuxKart</text><text class="sub" x="40" y="150">pystk2-gymnasium</text>
+            <rect x="240" y="90" width="150" height="80" rx="10"/><text x="260" y="125">Estado</text><text class="sub" x="260" y="150">160 valores</text>
+            <rect x="440" y="90" width="150" height="80" rx="10"/><text x="460" y="125">Red Q</text><text class="sub" x="460" y="150">PyTorch</text>
+            <rect x="640" y="90" width="180" height="80" rx="10"/><text x="660" y="125">Acción</text><text class="sub" x="660" y="150">10 de 1120</text>
+            <rect x="440" y="205" width="150" height="60" rx="10" class="is-hot"/><text x="460" y="232" class="is-hot">Replay</text><text class="sub is-hot" x="460" y="252">transiciones</text>
+          </g>
+        </svg>
+      </figure>
+      <h3 class="rules__h">Qué premia la recompensa al entrenar</h3>
+      <div class="rules">
+        <div class="plate">
+          <span class="plate__name">Por cada paso</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Recompensa por paso">
+            <span role="row"><span role="cell">avanzar</span><span role="cell" class="r">+metros / 10</span></span>
+            <span role="row"><span role="cell">tiempo</span><span role="cell" class="r">-0,01</span></span>
+            <span role="row"><span role="cell">fuera de pista</span><span role="cell" class="r">-0,2</span></span>
+            <span role="row"><span role="cell">sentido contrario</span><span role="cell" class="r">-0,5</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">Por cada suceso</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Recompensa por suceso">
+            <span role="row"><span role="cell">adelantar</span><span role="cell" class="r">+1</span></span>
+            <span role="row"><span role="cell">ser adelantado</span><span role="cell" class="r">-1</span></span>
+            <span role="row"><span role="cell">atascado 10 s</span><span role="cell" class="r">-1, fin</span></span>
+            <span role="row" class="is-hot"><span role="cell">cruzar la meta</span><span role="cell" class="r">+10 a +20</span></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-block" id="resultados" aria-labelledby="res-h">
+      <h2 id="res-h">18 carreras de prueba</h2>
+      <p class="lead">Seis pistas, tres carreras en cada una, contra la IA del juego en su nivel más fácil.</p>
+      <dl class="stats">
+        <div><dt>Carreras terminadas</dt><dd>18 de 18</dd></div>
+        <div><dt>Posición media</dt><dd>1,17 <span>de 3</span></dd></div>
+        <div><dt>Tiempo medio</dt><dd>71 <span>s</span></dd></div>
+      </dl>
+      <figure class="chart">
+        <figcaption class="chart__title">Tiempo medio por pista, en segundos, y posición media</figcaption>
+        <ul class="bars">
+          <li style="--v: 88.37"><span class="bars__name">cornfield_crossing</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">88,4 s</span><span class="bars__pos">1,00</span></li>
+          <li style="--v: 85.33"><span class="bars__name">scotland</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">85,3 s</span><span class="bars__pos">1,00</span></li>
+          <li style="--v: 76.4"><span class="bars__name">hacienda</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">76,4 s</span><span class="bars__pos">1,00</span></li>
+          <li style="--v: 66.23"><span class="bars__name">snowtuxpeak</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">66,2 s</span><span class="bars__pos">1,33</span></li>
+          <li style="--v: 60.8" class="is-hot"><span class="bars__name">lighthouse</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">60,8 s</span><span class="bars__pos">1,00</span></li>
+          <li style="--v: 51.1"><span class="bars__name">zengarden</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">51,1 s</span><span class="bars__pos">1,67</span></li>
+        </ul>
+        <p class="bars__legend">La última columna es la posición media de 3. En bermellón, la pista del vídeo.</p>
+      </figure>
+    </section>
+
+    <footer class="foot">
+      <a class="link" href="https://github.com/jonstanton11/DQN_supertuxkart">Código en GitHub</a>
+      <a class="link" href="../index.html#proyectos">Volver a proyectos</a>
+      <a class="link" href="#main">Volver arriba</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('[data-curve]').forEach((svg) => {
+  const well = svg.closest('.chart__well'); well.scrollLeft = well.scrollWidth;
+  const pts = JSON.parse(svg.dataset.pts), N = 10235, X0 = 56, X1 = 784, Y0 = 24, Y1 = 264, lo = -40, hi = 140;
+  const cross = svg.querySelector('[data-cross]'), dot = svg.querySelector('[data-dot]'), out = svg.parentNode.querySelector('[data-readout]');
+  const fmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+  svg.querySelector('[data-hit]').addEventListener('pointermove', (ev) => {
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const ep = (p.x - X0) / (X1 - X0) * N;
+    const [e, v] = pts.reduce((a, b) => Math.abs(b[0] - ep) < Math.abs(a[0] - ep) ? b : a);
+    const x = X0 + (X1 - X0) * e / N, y = Y1 - (Y1 - Y0) * (v - lo) / (hi - lo);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+    svg.classList.add('is-hover'); out.textContent = `Episodio ${e}: media ${fmt.format(v)}`;
+  });
+  svg.querySelector('[data-hit]').addEventListener('pointerleave', () => { svg.classList.remove('is-hover'); out.textContent = ''; });
+});
+</script>
+</body>
+</html>

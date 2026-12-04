@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio de ingeniería de datos (estilo Ficha)</title>
+<meta name="description" content="Proyectos de ingeniería de datos: cada uno enseña lo que produce.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<div class="container layout">
+  <aside class="ficha" aria-label="Perfil">
+    <div class="ficha__id">
+      <p class="ficha__name">Jon Stanton Isasi</p>
+      <p class="ficha__role">Ingeniería de datos</p>
+    </div>
+    <p class="ficha__bio">Construyo pipelines de datos, de la fuente al panel, con tests.</p>
+    <ul class="ficha__facts">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>Español e inglés</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h4a2 2 0 0 1 2 2v7"/></svg>Lote y streaming</li>
+    </ul>
+    <div class="ficha__tools">
+      <p class="ficha__label">Con qué trabajo</p>
+      <ul class="tags">
+        <li>python</li><li>pytorch</li><li>sql</li><li>dbt</li><li>airflow</li><li>kafka</li><li>spark</li>
+      </ul>
+    </div>
+    <div class="ficha__actions">
+      <a class="btn btn--primary" href="mailto:stantonjon4@gmail.com">Escribir un correo</a>
+      <a class="link" href="#contacto">Descargar CV</a>
+    </div>
+    <nav class="ficha__nav" aria-label="Secciones">
+      <a href="#proyectos">Proyectos</a>
+      <a href="#caso">Caso</a>
+      <a href="#contacto">Contacto</a>
+      <a href="#main" lang="en" hreflang="en">English</a>
+    </nav>
+  </aside>
+
+  <main id="main" class="main">
+    <section class="intro" aria-labelledby="work-h">
+      <h1 id="work-h">Datos que llegan limpios y a tiempo</h1>
+    </section>
+    <section class="work" id="proyectos" aria-label="Proyectos">
+      <ul class="tiles">
+        <li data-kind="ml">
+          <a class="tile" href="proyectos/dqn-supertuxkart.html">
+            <span class="tile__tag">Refuerzo</span>
+            <span class="tile__well" data-slot="p1" data-kind="product" data-alt="Curva de entrenamiento del agente DQN en SuperTuxKart">
+              <span class="plate">
+                <span class="plate__name">Recompensa, últimos 50 episodios</span>
+                <span class="mini-table" role="table" aria-label="Recompensa media de los últimos 50 episodios de cada fase del entrenamiento">
+                  <span role="row"><span role="columnheader">fase</span><span role="columnheader" class="r">episodios</span><span role="columnheader" class="r">media</span></span>
+                  <span role="row"><span role="cell">aleatorio</span><span role="cell" class="r">20</span><span role="cell" class="r">-44</span></span>
+                  <span role="row"><span role="cell">1 pista</span><span role="cell" class="r">266</span><span role="cell" class="r">96</span></span>
+                  <span role="row"><span role="cell">6 pistas</span><span role="cell" class="r">8354</span><span role="cell" class="r">106</span></span>
+                  <span role="row" class="is-hot"><span role="cell">todas</span><span role="cell" class="r">943</span><span role="cell" class="r">114</span></span>
+                </span>
+              </span>
+            </span>
+            <span class="tile__title">dqn-supertuxkart</span>
+            <span class="tile__line">Un agente DQN que aprende a correr en SuperTuxKart</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="case" id="caso" aria-labelledby="case-h">
+      <h2 id="case-h">Un kart que aprende a correr</h2>
+      <p class="lead">dqn-supertuxkart entrena una red en PyTorch durante 10235 carreras.</p>
+      <figure class="case__well">
+        <svg class="dag" viewBox="0 40 860 236" role="img" aria-labelledby="dag-t">
+          <title id="dag-t">Diagrama del bucle de entrenamiento: SuperTuxKart, a través de pystk2-gymnasium, da un estado de 160 valores; la red Q en PyTorch elige una de 10 acciones, que vuelve al juego. Cada transición se guarda en la memoria de replay, de la que la red aprende.</title>
+          <g class="dag__edges">
+            <path d="M190 130H240"/><path d="M390 130H440"/><path d="M590 130H640"/>
+            <path d="M730 90V60H105V90"/><path d="M105 170V235H440"/><path d="M515 205V170"/>
+          </g>
+          <g class="dag__nodes">
+            <rect x="20" y="90" width="170" height="80" rx="10"/><text x="40" y="125">SuperTuxKart</text><text class="sub" x="40" y="150">pystk2-gymnasium</text>
+            <rect x="240" y="90" width="150" height="80" rx="10"/><text x="260" y="125">Estado</text><text class="sub" x="260" y="150">160 valores</text>
+            <rect x="440" y="90" width="150" height="80" rx="10"/><text x="460" y="125">Red Q</text><text class="sub" x="460" y="150">PyTorch</text>
+            <rect x="640" y="90" width="180" height="80" rx="10"/><text x="660" y="125">Acción</text><text class="sub" x="660" y="150">10 de 1120</text>
+            <rect x="440" y="205" width="150" height="60" rx="10" class="is-hot"/><text x="460" y="232" class="is-hot">Replay</text><text class="sub is-hot" x="460" y="252">transiciones</text>
+          </g>
+        </svg>
+      </figure>
+      <dl class="case__facts">
+        <div><dt>Problema</dt><dd>1120 combinaciones de mandos para un solo kart.</dd></div>
+        <div><dt>Solución</dt><dd>DQN con replay, red objetivo y recompensa propia.</dd></div>
+        <div><dt>Más</dt><dd><a class="link" href="proyectos/dqn-supertuxkart.html">Vídeo, curva y resultados</a><br><a class="link" href="https://github.com/jonstanton11/DQN_supertuxkart">Repositorio en GitHub</a></dd></div>
+      </dl>
+    </section>
+
+    <section class="how" aria-labelledby="how-h">
+      <h2 id="how-h">Cómo llevo un encargo</h2>
+      <ol class="how__list">
+        <li><h3>Leer la fuente</h3><p>Volumen, frecuencia y quién la cambia.</p></li>
+        <li><h3>Acordar el contrato</h3><p>Esquema y dueño, antes del código.</p></li>
+        <li><h3>Construir con tests</h3><p>Cada capa se prueba en CI.</p></li>
+        <li><h3>Dejarlo operable</h3><p>Alertas, runbook y documentación.</p></li>
+      </ol>
+    </section>
+
+    <section class="contact" id="contacto" aria-labelledby="contact-h">
+      <div class="contact__well">
+      <h2 id="contact-h">Cuéntame qué dato no llega</h2>
+      <p class="contact__mail"><a href="mailto:stantonjon4@gmail.com">stantonjon4@gmail.com</a></p>
+      <div class="contact__actions">
+        <a class="btn btn--primary" href="mailto:stantonjon4@gmail.com">Escribir un correo</a>
+        <a class="btn btn--quiet" href="#contacto">Descargar CV</a>
+        <a class="btn btn--quiet" href="https://github.com/jonstanton11">GitHub</a>
+      </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>Hecho a mano en HTML y CSS, publicado en GitHub Pages.</p>
+      <a class="link" href="#main">Volver arriba</a>
+    </footer>
+  </main>
+</div>
+
+<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+</body>
+</html>

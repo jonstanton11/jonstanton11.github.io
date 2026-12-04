@@ -1,0 +1,173 @@
+[
+ {
+  "shape": "Poster then gallery",
+  "theme": "custom",
+  "axes": "light/grotesk-sans/neutral",
+  "hero": "Poster",
+  "nav": "edge-aligned over photo",
+  "footer": "colophon line",
+  "imagery": "photographs, library 2, grayscale",
+  "photos": [
+   "Virginia_Tech_-_data_center.jpg",
+   "Data_Center_CMC_Telecom_(2).jpg"
+  ],
+  "entry": "estilos/gran-formato/index.html",
+  "sections": [
+   "poster hero",
+   "split intro",
+   "cards 2x2",
+   "dark band diagram",
+   "steps 4 across",
+   "stack icons",
+   "centred close"
+  ],
+  "signature": "poster-size lowercase headline over the server aisle",
+  "waived": [],
+  "prompt": "portfolio data engineering, custom from Archiste and Echo",
+  "date": "2026-12-04",
+  "mode": "build"
+ },
+ {
+  "shape": "Profile Rail",
+  "theme": "custom",
+  "axes": "light/grotesk-sans/chromatic-orange",
+  "hero": "profile column beside the grid",
+  "nav": "in the profile column",
+  "footer": "one line",
+  "imagery": "the product, built",
+  "photos": [],
+  "entry": "estilos/ficha/index.html",
+  "sections": [
+   "intro",
+   "tiles",
+   "case diagram",
+   "steps tiles",
+   "dark contact well",
+   "footer"
+  ],
+  "signature": "tiles with miniatures of each output",
+  "waived": [
+   "59"
+  ],
+  "prompt": "portfolio data engineering, custom from Simpolio",
+  "date": "2026-12-04",
+  "mode": "build"
+ },
+ {
+  "shape": "Bento Grid",
+  "theme": "brutal",
+  "axes": "light/grotesk-heavy/chromatic-yellow",
+  "hero": "Ledge",
+  "nav": "slab",
+  "footer": "colophon block",
+  "imagery": "photographs, library 1, duotone ink",
+  "photos": [
+   "Wikimedia_Foundation_Servers-8055_03_square.jpg"
+  ],
+  "entry": "estilos/brutal/index.html",
+  "sections": [
+   "hero ledge",
+   "case cells",
+   "index boxed",
+   "bento",
+   "close cells"
+  ],
+  "signature": "tools as 900 capitals in shared-rule cells",
+  "waived": [],
+  "prompt": "portfolio data engineering, style preview",
+  "date": "2026-12-04",
+  "mode": "build"
+ },
+ {
+  "shape": "Index-First",
+  "theme": "cobalt",
+  "axes": "light/grotesk-sans/cool",
+  "hero": "Banner",
+  "nav": "edge-aligned",
+  "footer": "statement",
+  "imagery": "none",
+  "photos": [],
+  "entry": "estilos/cobalt/index.html",
+  "sections": [
+   "hero banner field",
+   "index filtered",
+   "mapping",
+   "table",
+   "close"
+  ],
+  "signature": "ASCII field raw to resolved",
+  "waived": [],
+  "prompt": "portfolio data engineering, style preview",
+  "date": "2026-12-04",
+  "mode": "build"
+ },
+ {
+  "shape": "Manifesto",
+  "theme": "almanac",
+  "axes": "mid/grotesk-sans/chromatic-magenta",
+  "hero": "Corridor",
+  "nav": "edge-aligned",
+  "footer": "colophon block",
+  "imagery": "none",
+  "photos": [],
+  "entry": "estilos/almanac/index.html",
+  "sections": [
+   "hero corridor",
+   "rows",
+   "table on sheet",
+   "split file",
+   "close"
+  ],
+  "signature": "project register on the printed sheet",
+  "waived": [],
+  "prompt": "portfolio data engineering, style preview",
+  "date": "2026-12-04",
+  "mode": "build"
+ },
+ {
+  "shape": "Map / Diagram",
+  "theme": "blueprint",
+  "axes": "mid/geometric-sans/neutral",
+  "hero": "Banner",
+  "nav": "slab",
+  "footer": "mast",
+  "imagery": "none",
+  "photos": [],
+  "entry": "estilos/blueprint/index.html",
+  "sections": [
+   "hero banner",
+   "diagram",
+   "table",
+   "steps",
+   "form title block"
+  ],
+  "signature": "lakehouse plan linking to projects",
+  "waived": [],
+  "prompt": "portfolio data engineering, style preview",
+  "date": "2026-12-04",
+  "mode": "build"
+ },
+ {
+  "shape": "Marquee Hero",
+  "theme": "terminal",
+  "axes": "dark/mono/chromatic-green",
+  "hero": "Index",
+  "nav": "masthead",
+  "footer": "letter close",
+  "imagery": "none",
+  "photos": [],
+  "entry": "estilos/terminal/index.html",
+  "sections": [
+   "hero index",
+   "case split",
+   "diff",
+   "rows",
+   "close"
+  ],
+  "signature": "ls proyectos in hero, typed pipeline",
+  "waived": [],
+  "prompt": "portfolio data engineering, style preview",
+  "date": "2026-12-04",
+  "mode": "build"
+ }
+]
