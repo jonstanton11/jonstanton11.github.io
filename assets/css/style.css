@@ -59,8 +59,8 @@ a:focus-visible, select:focus-visible { outline: 2px solid var(--color-focus); o
 html:not(.js) .filter { display: none; }
 
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); }
-.tiles > li:only-child { grid-column: 1 / -1; }
-.tiles > li:only-child .tile__well { aspect-ratio: 16 / 7; }
+.tiles > li:only-child, .tiles > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tiles > li:only-child .tile__well, .tiles > li:last-child:nth-child(odd) .tile__well { aspect-ratio: 16 / 7; }
 .tile { display: grid; gap: var(--space-xs); color: inherit; text-decoration: none; position: relative; }
 .tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 6px; border-radius: var(--radius-card); }
 .tile__tag { position: absolute; top: var(--space-md); left: var(--space-md); z-index: 2; padding: var(--space-3xs) var(--space-sm); border: var(--rule-hair) solid var(--color-ink-2); border-radius: var(--radius-pill); font-size: var(--text-sm); color: var(--color-ink); background: var(--color-paper-2); }
@@ -187,6 +187,14 @@ html:not(.js) .chart__readout { display: none; }
 .bars__legend { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
 .bars--from50 li { grid-template-columns: 15rem minmax(0, 1fr) 4.5rem; }
 .bars--from50 .bars__bar { width: calc((var(--v) - 50) / 10 * 100%); }
+.bars--of11 li { grid-template-columns: 11rem minmax(0, 1fr) 2.5rem; }
+.bars--of11 .bars__bar { width: calc(var(--v) / 11 * 100%); }
+
+.pitch__lines rect, .pitch__lines path, .pitch__lines circle { fill: none; stroke: var(--color-rule-2); stroke-width: 1.5; }
+.pitch__players circle { fill: var(--color-plate); stroke: var(--color-ink-2); stroke-width: 1.5; }
+.pitch__players circle.is-hot { stroke: var(--color-accent); stroke-width: 2; }
+.pitch__players text { text-anchor: middle; paint-order: stroke; stroke: var(--color-paper-2); stroke-width: 4px; stroke-linejoin: round; }
+.pitch__players text.num { font: 500 14px var(--font-outlier); stroke: none; }
 
 .rules { margin-top: var(--space-lg); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
 .rules .plate { width: 100%; }
@@ -209,7 +217,7 @@ code { font-family: var(--font-outlier); font-size: 0.92em; }
   .bars__track { grid-column: 1 / -1; grid-row: 2; }
   .chart__well { padding-inline: var(--space-md); }
   .tile__well { padding: var(--space-2xl) var(--space-md) var(--space-lg); }
-  .tiles > li:only-child .tile__well { aspect-ratio: 5 / 4; }
+  .tiles > li:only-child .tile__well, .tiles > li:last-child:nth-child(odd) .tile__well { aspect-ratio: 5 / 4; }
   .contact__mail { font-size: var(--text-lg); letter-spacing: 0; }
   .contact__well { padding-inline: var(--space-md); }
 }
@@ -217,7 +225,7 @@ code { font-family: var(--font-outlier); font-size: 0.92em; }
 /* tool map: which real project uses which tool */
 .stack { padding-top: var(--section-gap); }
 .toolmap { position: relative; }
-.toolmap table { width: min(100%, 36rem); border-collapse: collapse; font: 400 var(--text-sm)/1.4 var(--font-outlier); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.toolmap table { width: min(100%, 42rem); border-collapse: collapse; font: 400 var(--text-sm)/1.4 var(--font-outlier); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
 .toolmap th, .toolmap td { padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); text-align: left; font-weight: 400; }
 .toolmap thead th { border-top: 0; color: var(--color-muted); }
 .toolmap tbody th { color: var(--color-ink); }

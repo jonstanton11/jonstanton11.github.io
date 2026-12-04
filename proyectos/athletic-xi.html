@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>athletic-xi-predictor: el once del Athletic, antes del partido</title>
+<meta name="description" content="Predicción del once titular del Athletic Club con datos publicados antes de cada partido: scraping de la web oficial, contexto de LaLiga, regresión logística y backtest walk-forward.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<!-- Fuentes: repo jonstanton11/athletic-xi-predictor. Backtest: docs/backtest_metrics.csv; resumen: docs/model_metrics.json;
+     once: data/model/next_match_prediction.csv de la ejecución del 16/10/2026 (dorsales en known_exceptions.py).
+     Comparación de pesos y contexto del rival: train_model.py vuelto a ejecutar el 04/12/2026 cambiando solo
+     MODEL_WEIGHT/CONTINUITY_WEIGHT o activando OPPONENT_NUMERIC; el backtest base salió idéntico. -->
+
+<div class="container layout">
+  <aside class="ficha" aria-label="Perfil">
+    <div class="ficha__id">
+      <p class="ficha__name">Jon Stanton Isasi</p>
+      <p class="ficha__role">Ingeniería de datos</p>
+    </div>
+    <p class="ficha__bio">Construyo pipelines que entrenan, miden y sirven modelos.</p>
+    <div class="ficha__tools">
+      <p class="ficha__label">En este proyecto</p>
+      <ul class="tags">
+        <li>playwright</li><li>requests</li><li>beautifulsoup</li><li>rapidfuzz</li><li>pandas</li><li>scikit-learn</li><li>matplotlib</li>
+      </ul>
+    </div>
+    <div class="ficha__actions">
+      <a class="btn btn--primary" href="https://github.com/jonstanton11/athletic-xi-predictor">Ver en GitHub</a>
+    </div>
+    <nav class="ficha__nav" aria-label="Secciones">
+      <a href="../index.html#proyectos">Todos los proyectos</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#backtest">Backtest</a>
+      <a href="#continuidad">Continuidad</a>
+      <a href="#once">El once</a>
+    </nav>
+  </aside>
+
+  <main id="main" class="main">
+    <header class="project-head">
+      <h1>El once del Athletic, antes del partido</h1>
+      <p class="lead">Predice los titulares con lo publicado antes.</p>
+      <div class="project-head__actions">
+        <a class="btn btn--primary" href="https://github.com/jonstanton11/athletic-xi-predictor">Ver el código</a>
+        <a class="btn btn--quiet" href="#once">Ver el once</a>
+      </div>
+    </header>
+
+    <section class="summary" aria-labelledby="sum-h">
+      <h2 id="sum-h" class="visually-hidden">Resumen</h2>
+      <dl class="stats stats--text">
+        <div><dt>Reto</dt><dd>Adivinar el once antes de publicarse.</dd></div>
+        <div><dt>Solución</dt><dd>Solo datos previos a cada partido.</dd></div>
+        <div><dt>Resultado</dt><dd>7,86 de 11 titulares en liga.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="pipeline" aria-labelledby="pipe-h">
+      <h2 id="pipe-h">Cada partido solo ve su pasado</h2>
+      <p class="lead">El modelo se entrena de nuevo antes de cada partido.</p>
+      <figure class="case__well">
+        <svg class="dag" viewBox="0 20 860 250" role="img" aria-labelledby="pipe-t">
+          <title id="pipe-t">Pipeline: la web oficial del club, con 48 partidos de la temporada, se recoge con Playwright. El CSV de LaLiga de Football-Data da el contexto de cada rival: Elo y forma. Todo se une en un dataset de 1305 filas, una por jugador y partido. Un backtest walk-forward entrena cada partido solo con los anteriores, en 11 partidos, y el último modelo pinta el once del próximo partido en un 4-3-3.</title>
+          <g class="dag__edges">
+            <path d="M170 95H210"/><path d="M360 95H400"/><path d="M550 95H590"/>
+            <path d="M170 225H210"/><path d="M360 225H475V130"/>
+            <path d="M690 130V190"/>
+          </g>
+          <g class="dag__nodes">
+            <rect x="20" y="60" width="150" height="70" rx="10"/><text x="38" y="90">Web oficial</text><text class="sub" x="38" y="113">48 partidos</text>
+            <rect x="210" y="60" width="150" height="70" rx="10"/><text x="228" y="90">Recogida</text><text class="sub" x="228" y="113">Playwright</text>
+            <rect x="400" y="60" width="150" height="70" rx="10"/><text x="418" y="90">Dataset</text><text class="sub" x="418" y="113">1305 filas</text>
+            <rect x="590" y="60" width="200" height="70" rx="10" class="is-hot"/><text x="608" y="90" class="is-hot">Walk-forward</text><text class="sub is-hot" x="608" y="113">11 partidos</text>
+            <rect x="20" y="190" width="150" height="70" rx="10"/><text x="38" y="220">Football-Data</text><text class="sub" x="38" y="243">LaLiga 2026-27</text>
+            <rect x="210" y="190" width="150" height="70" rx="10"/><text x="228" y="220">Rival</text><text class="sub" x="228" y="243">Elo y forma</text>
+            <rect x="590" y="190" width="200" height="70" rx="10"/><text x="608" y="220">El once</text><text class="sub" x="608" y="243">4-3-3 en PNG y SVG</text>
+          </g>
+        </svg>
+      </figure>
+      <dl class="case__facts">
+        <div><dt>Partes médicos</dt><dd>Solo los publicados antes del partido.</dd></div>
+        <div><dt>Convocatoria</dt><dd>Si ya está publicada, descarta al resto.</dd></div>
+        <div><dt>Partido suspendido</dt><dd>Cuenta la decisión y 25 minutos de carga.</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-block" id="backtest" aria-labelledby="bt-h">
+      <h2 id="bt-h">En liga acierta casi 8 de 11</h2>
+      <p class="lead">Titulares acertados en cada partido de liga.</p>
+      <figure class="chart">
+        <ul class="bars bars--of11">
+          <li style="--v: 9"><span class="bars__name">Sevilla FC</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">9</span></li>
+          <li style="--v: 6"><span class="bars__name">FC Barcelona</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">6</span></li>
+          <li style="--v: 5"><span class="bars__name">RC Celta</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">5</span></li>
+          <li style="--v: 9"><span class="bars__name">Atlético de Madrid</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">9</span></li>
+          <li style="--v: 10" class="is-hot"><span class="bars__name">Elche CF</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">10</span></li>
+          <li style="--v: 7"><span class="bars__name">Deportivo Alavés</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">7</span></li>
+          <li style="--v: 9"><span class="bars__name">Rayo Vallecano</span><span class="bars__track"><span class="bars__bar"></span></span><span class="bars__val">9</span></li>
+        </ul>
+        <p class="bars__legend">Media: 7,86. En amistosos, 5.</p>
+      </figure>
+      <details class="data">
+        <summary>Ver las métricas</summary>
+        <table>
+          <caption>Backtest walk-forward, de docs/backtest_metrics.csv</caption>
+          <thead><tr><th scope="col">Rival</th><th scope="col">Fecha</th><th scope="col" class="r">Aciertos</th><th scope="col" class="r">Brier</th></tr></thead>
+          <tbody>
+            <tr><td>Burgos CF</td><td>01/08</td><td class="r">5</td><td class="r">0,274</td></tr>
+            <tr><td>Olympique Marseille</td><td>09/08</td><td class="r">6</td><td class="r">0,192</td></tr>
+            <tr><td>Atalanta BC</td><td>14/08</td><td class="r">5</td><td class="r">0,226</td></tr>
+            <tr><td>Sevilla FC</td><td>22/08</td><td class="r">9</td><td class="r">0,178</td></tr>
+            <tr><td>FC Barcelona</td><td>27/08</td><td class="r">6</td><td class="r">0,226</td></tr>
+            <tr><td>RC Celta</td><td>30/08</td><td class="r">5</td><td class="r">0,190</td></tr>
+            <tr><td>Atlético de Madrid</td><td>05/09</td><td class="r">9</td><td class="r">0,174</td></tr>
+            <tr><td>Elche CF</td><td>12/09</td><td class="r">10</td><td class="r">0,083</td></tr>
+            <tr><td>Deportivo Alavés</td><td>19/09</td><td class="r">7</td><td class="r">0,155</td></tr>
+            <tr><td>Real Sociedad</td><td>02/10</td><td class="r">4</td><td class="r">0,417</td></tr>
+            <tr><td>Rayo Vallecano</td><td>10/10</td><td class="r">9</td><td class="r">0,185</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="project-block" id="continuidad" aria-labelledby="cont-h">
+      <h2 id="cont-h">La jerarquía del entrenador ya acierta igual</h2>
+      <p class="lead">Aciertos medios en liga, según el peso.</p>
+      <div class="rules rules--3">
+        <div class="plate">
+          <span class="plate__name">Solo el modelo</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Aciertos con solo el modelo">
+            <span role="row"><span role="cell">aciertos</span><span role="cell" class="r">7,43 de 11</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">Solo la continuidad</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Aciertos con solo la continuidad">
+            <span role="row" class="is-hot"><span role="cell">aciertos</span><span role="cell" class="r">7,86 de 11</span></span>
+          </span>
+        </div>
+        <div class="plate">
+          <span class="plate__name">40 % modelo, 60 % continuidad</span>
+          <span class="mini-table mini-table--2" role="table" aria-label="Aciertos con la combinación activa">
+            <span role="row"><span role="cell">aciertos</span><span role="cell" class="r">7,86 de 11</span></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-block" id="once" aria-labelledby="xi-h">
+      <h2 id="xi-h">El once para Valencia, 17 de octubre</h2>
+      <p class="lead">Repite el once que empezó contra el Rayo.</p>
+      <figure class="case__well">
+        <svg class="dag pitch" viewBox="0 0 860 460" role="img" aria-labelledby="xi-t">
+          <title id="xi-t">Once predicho para el Valencia CF contra Athletic Club del 17 de octubre de 2026, en 4-3-3: Unai Simón en la portería; Yuri Berchiche, Aitor Paredes, Yeray Álvarez y Jesús Areso en defensa; Peio Canales, Beñat Gerenabarrena e Iñigo Ruiz de Galarreta en el medio; Álex Berenguer, Robert Navarro e Iñaki Williams arriba. Robert Navarro tiene la puntuación más alta, 0,92.</title>
+          <g class="pitch__lines">
+            <rect x="10" y="10" width="840" height="440" rx="4"/>
+            <path d="M430 10V450"/><circle cx="430" cy="230" r="56"/>
+            <path d="M10 120H110V340H10"/><path d="M850 120H750V340H850"/>
+          </g>
+          <g class="pitch__players">
+            <circle cx="60" cy="230" r="20"/><text class="num" x="60" y="235">1</text><text x="60" y="269">Unai Simón</text>
+            <circle cx="220" cy="60" r="20"/><text class="num" x="220" y="65">17</text><text x="220" y="99">Berchiche</text>
+            <circle cx="200" cy="165" r="20"/><text class="num" x="200" y="170">4</text><text x="200" y="204">Paredes</text>
+            <circle cx="200" cy="280" r="20"/><text class="num" x="200" y="285">5</text><text x="200" y="319">Yeray</text>
+            <circle cx="220" cy="380" r="20"/><text class="num" x="220" y="385">12</text><text x="220" y="419">Areso</text>
+            <circle cx="400" cy="95" r="20"/><text class="num" x="400" y="100">28</text><text x="400" y="134">Canales</text>
+            <circle cx="360" cy="230" r="20"/><text class="num" x="360" y="235">24</text><text x="360" y="269">Gerenabarrena</text>
+            <circle cx="400" cy="365" r="20"/><text class="num" x="400" y="370">16</text><text x="400" y="404">Ruiz de Galarreta</text>
+            <circle cx="640" cy="95" r="20"/><text class="num" x="640" y="100">7</text><text x="640" y="134">Berenguer</text>
+            <circle cx="700" cy="230" r="20" class="is-hot"/><text class="num is-hot" x="700" y="235">23</text><text class="is-hot" x="700" y="269">Robert Navarro</text>
+            <circle cx="640" cy="365" r="20"/><text class="num" x="640" y="370">9</text><text x="640" y="404">Iñaki Williams</text>
+          </g>
+        </svg>
+        <figcaption>Ataca hacia la derecha. En bermellón, la puntuación más alta.</figcaption>
+      </figure>
+      <details class="data">
+        <summary>Ver el ranking completo del once</summary>
+        <table>
+          <caption>Once predicho, de next_match_prediction.csv (16/10/2026)</caption>
+          <thead><tr><th scope="col">Jugador</th><th scope="col" class="r">Modelo</th><th scope="col" class="r">Puntuación</th></tr></thead>
+          <tbody>
+            <tr><td>Robert Navarro</td><td class="r">0,84</td><td class="r">0,92</td></tr>
+            <tr><td>Unai Simón</td><td class="r">0,78</td><td class="r">0,91</td></tr>
+            <tr><td>Iñaki Williams</td><td class="r">0,78</td><td class="r">0,91</td></tr>
+            <tr><td>Yuri Berchiche</td><td class="r">0,78</td><td class="r">0,89</td></tr>
+            <tr><td>Iñigo Ruiz de Galarreta</td><td class="r">0,76</td><td class="r">0,86</td></tr>
+            <tr><td>Aitor Paredes</td><td class="r">0,75</td><td class="r">0,86</td></tr>
+            <tr><td>Yeray Álvarez</td><td class="r">0,74</td><td class="r">0,85</td></tr>
+            <tr><td>Jesús Areso</td><td class="r">0,66</td><td class="r">0,79</td></tr>
+            <tr><td>Beñat Gerenabarrena</td><td class="r">0,65</td><td class="r">0,79</td></tr>
+            <tr><td>Álex Berenguer</td><td class="r">0,60</td><td class="r">0,75</td></tr>
+            <tr><td>Peio Canales</td><td class="r">0,60</td><td class="r">0,75</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <footer class="foot">
+      <a class="link" href="https://github.com/jonstanton11/athletic-xi-predictor">Código en GitHub</a>
+      <a class="link" href="../index.html#proyectos">Volver a proyectos</a>
+      <a class="link" href="#main">Volver arriba</a>
+    </footer>
+  </main>
+</div>
+</body>
+</html>
